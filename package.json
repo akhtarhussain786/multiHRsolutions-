@@ -1,0 +1,16 @@
+{
+  "name": "multicompany-hr-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade Multi-Company HR Document Automation, ID Card & Online QR Verification Platform (MERN + SEO)",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "build:hostinger": "npm install --prefix server && npm install --prefix client && npm run build",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "seed": "npm run seed --prefix server",
+    "test:server": "npm test --prefix server"
+  }
+}

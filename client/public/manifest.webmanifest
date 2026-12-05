@@ -1,0 +1,16 @@
+{
+  "name": "Multi-Company HR Document Automation",
+  "short_name": "HR Docs Suite",
+  "description": "Multi-Company HR Document Automation, Salary Slips, and Live QR ID Verification",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

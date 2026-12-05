@@ -1,0 +1,9 @@
+node_modules/
+dist/
+server/.env
+server/uploads/
+server/storage/
+.data/
+*.log
+*.zip
+.DS_Store

@@ -1,0 +1,87 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+import { env } from '../config/env.js';
+
+let browserPromise = null;
+
+function findBrowserExecutable() {
+  if (env.chromePath && fs.existsSync(env.chromePath)) {
+    return env.chromePath;
+  }
+  const candidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium',
+    '/opt/google/chrome/chrome',
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error('No Chrome/Edge executable found. Set CHROME_PATH in .env.');
+}
+
+async function getBrowser() {
+  if (!browserPromise) {
+    const executablePath = findBrowserExecutable();
+    browserPromise = puppeteer
+      .launch({
+        executablePath,
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+      })
+      .catch((err) => {
+        browserPromise = null;
+        throw err;
+      });
+  }
+  return browserPromise;
+}
+
+export async function closePdfBrowser() {
+  if (browserPromise) {
+    const b = await browserPromise.catch(() => null);
+    if (b) await b.close();
+    browserPromise = null;
+  }
+}
+
+/**
+ * Generates a print-ready PDF buffer directly from rendered HTML so preview === final PDF.
+ */
+export async function generatePdfBufferFromHtml(html, pageFormat = 'A4') {
+  const browser = await getBrowser();
+  const page = await browser.newPage();
+  try {
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+
+    const pdfOptions = {
+      printBackground: true,
+      preferCSSPageSize: true,
+    };
+
+    if (pageFormat === 'ID_CARD') {
+      pdfOptions.width = '85.6mm';
+      pdfOptions.height = '54mm';
+      pdfOptions.margin = { top: 0, right: 0, bottom: 0, left: 0 };
+    } else if (pageFormat === 'VISITING_CARD') {
+      pdfOptions.width = '90mm';
+      pdfOptions.height = '54mm';
+      pdfOptions.margin = { top: 0, right: 0, bottom: 0, left: 0 };
+    } else {
+      pdfOptions.format = 'A4';
+    }
+
+    const uint8 = await page.pdf(pdfOptions);
+    return Buffer.from(uint8);
+  } finally {
+    await page.close();
+  }
+}

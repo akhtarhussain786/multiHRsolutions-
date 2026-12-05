@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: multicompany-hr-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: multicompany-hr-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "5102:5102"
+    env_file:
+      - ./server/.env
+    environment:
+      NODE_ENV: production
+      PORT: 5102
+      MONGODB_URI: mongodb://mongo:27017/multicompany_hr
+      CHROME_PATH: /usr/bin/chromium
+    volumes:
+      - hr_uploads:/app/server/uploads
+      - hr_pdfs:/app/server/storage/pdfs
+
+volumes:
+  mongo_data:
+  hr_uploads:
+  hr_pdfs:
