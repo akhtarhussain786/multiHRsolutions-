@@ -171,7 +171,7 @@ function getAssetCleanupScript() {
             var lum = 0.299 * r + 0.587 * g + 0.114 * b;
             var dr = r - bgR, dg = g - bgG, db = b - bgB;
             var dist = Math.sqrt(dr * dr + dg * dg + db * db);
-            var neutral = chroma < 20 && lum > bgLum - 34;
+            var neutral = chroma < 18 && lum > bgLum - 42;
             var strength = neutral ? Math.max(0, dist - 26) : Math.max(dist - 14, (bgLum - lum) * 1.1, chroma * 1.35);
             if (strength <= 16) { d[i + 3] = 0; }
             else if (strength < 48) { d[i + 3] = Math.round(a * ((strength - 16) / 32)); }
@@ -417,13 +417,45 @@ function buildLetterheadShell({ company, title, documentNumber, issueDate, bodyH
     min-width: 210px;
   }
   .sign-assets {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 58px;
+    justify-content: flex-start;
+    min-height: 76px;
+    width: 170px;
   }
-  .sign-img { max-height: 52px; max-width: 145px; object-fit: contain; mix-blend-mode: multiply; }
-  .stamp-img { max-height: 60px; max-width: 68px; object-fit: contain; opacity: 0.92; mix-blend-mode: multiply; }
+  .sign-assets.has-both {
+    justify-content: center;
+  }
+  .stamp-img {
+    position: relative;
+    z-index: 1;
+    max-height: 74px;
+    max-width: 110px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.82;
+    mix-blend-mode: multiply;
+  }
+  .sign-img {
+    position: relative;
+    z-index: 2;
+    max-height: 46px;
+    max-width: 155px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .sign-assets.has-both .sign-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-height: 44px;
+    max-width: 150px;
+  }
   .sign-line { border-top: 1px solid #334155; padding-top: 4px; margin-top: 4px; font-size: 9.2pt; }
   .footer {
     margin-top: 18px;
@@ -492,9 +524,9 @@ function buildLetterheadShell({ company, title, documentNumber, issueDate, bodyH
 
     <div class="sign-row">
       <div class="sign-block">
-        <div class="sign-assets">
-          ${signSrc ? `<img class="sign-img" data-clean-asset="signature" src="${signSrc}" alt="Authorized Signature" />` : ''}
+        <div class="sign-assets ${stampSrc && signSrc ? 'has-both' : ''}">
           ${stampSrc ? `<img class="stamp-img" data-clean-asset="stamp" src="${stampSrc}" alt="Company Seal" />` : ''}
+          ${signSrc ? `<img class="sign-img" data-clean-asset="signature" src="${signSrc}" alt="Authorized Signature" />` : ''}
         </div>
         <div class="sign-line">
           <strong>${escapeHtml(company.assets?.signatoryName || 'Authorized Signatory')}</strong><br/>
@@ -651,7 +683,7 @@ function getIdCardCss({ primary, accent }) {
 
   /* Back Side */
   .back-wave-top { top: 0; height: 20mm; }
-  .back-wave-bottom { bottom: 0; height: 7.5mm; }
+  .back-wave-bottom { bottom: 0; height: 4.2mm; }
   .back-inner {
     position: relative;
     z-index: 2;
@@ -659,7 +691,7 @@ function getIdCardCss({ primary, accent }) {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 2mm 3.6mm 5.2mm;
+    padding: 2mm 3.4mm 4.6mm;
   }
   .back-brand-top {
     display: flex;
@@ -679,65 +711,22 @@ function getIdCardCss({ primary, accent }) {
   }
   .terms-title {
     display: inline-block;
-    font-size: 6.7pt;
+    font-size: 6.6pt;
     font-weight: 800;
     color: ${primary};
     border-bottom: 0.35mm solid ${accent};
     padding-bottom: 0.3mm;
-    margin-bottom: 1mm;
+    margin-bottom: 0.9mm;
   }
   .terms-text {
-    font-size: 4.9pt;
-    line-height: 1.32;
+    font-size: 4.8pt;
+    line-height: 1.3;
     color: #334155;
   }
   .guardian-line {
-    font-size: 4.7pt;
+    font-size: 4.6pt;
     color: #475569;
-    margin-top: 0.7mm;
-  }
-  .auth-sign-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5mm;
-    padding: 0.4mm 0.5mm;
-  }
-  .auth-title {
-    font-size: 5.3pt;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.15;
-  }
-  .auth-sub {
-    font-size: 4.7pt;
-    font-style: italic;
-    color: #475569;
-  }
-  .auth-assets {
-    display: flex;
-    align-items: center;
-    gap: 1.2mm;
-    flex-shrink: 0;
-  }
-  .id-sign-img {
-    max-height: 6.5mm;
-    max-width: 19mm;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    mix-blend-mode: multiply;
-  }
-  .id-stamp-img {
-    max-height: 8mm;
-    max-width: 12mm;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-    mix-blend-mode: multiply;
-    opacity: 0.92;
+    margin-top: 0.6mm;
   }
   .qr-section {
     display: flex;
@@ -745,8 +734,8 @@ function getIdCardCss({ primary, accent }) {
     align-items: center;
   }
   .qr-box {
-    width: 18.5mm;
-    height: 18.5mm;
+    width: 19.5mm;
+    height: 19.5mm;
     border: 0.3mm solid #cbd5e1;
     border-radius: 1.3mm;
     padding: 0.7mm;
@@ -755,34 +744,99 @@ function getIdCardCss({ primary, accent }) {
   }
   .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .qr-caption {
-    font-size: 4.6pt;
+    font-size: 4.5pt;
     font-weight: 700;
     color: #475569;
-    margin-top: 0.5mm;
+    margin-top: 0.45mm;
     letter-spacing: 0.25px;
   }
+  .back-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2mm;
+  }
   .back-contact-list {
+    flex: 1;
+    min-width: 0;
     display: grid;
-    gap: 0.75mm;
-    font-size: 4.75pt;
-    line-height: 1.25;
+    gap: 0.65mm;
+    font-size: 4.4pt;
+    line-height: 1.24;
     color: #1e293b;
   }
   .back-contact-item {
     display: flex;
     align-items: flex-start;
-    gap: 1.3mm;
+    gap: 1.1mm;
   }
   .back-contact-item svg {
-    width: 2.5mm;
-    height: 2.5mm;
+    width: 2.2mm;
+    height: 2.2mm;
     flex-shrink: 0;
-    margin-top: 0.2mm;
+    margin-top: 0.15mm;
     color: ${primary};
   }
   .back-contact-item span {
     min-width: 0;
     word-break: break-word;
+  }
+  .back-sign-seal-box {
+    width: 20.5mm;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .sign-seal-stage {
+    position: relative;
+    width: 20mm;
+    height: 13.5mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .id-stamp-img {
+    position: relative;
+    z-index: 1;
+    max-height: 13mm;
+    max-width: 19.5mm;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    mix-blend-mode: multiply;
+    opacity: 0.82;
+  }
+  .id-sign-img {
+    position: relative;
+    z-index: 2;
+    max-height: 7.5mm;
+    max-width: 19mm;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    mix-blend-mode: multiply;
+  }
+  .sign-seal-stage.has-both .id-sign-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-height: 7.5mm;
+    max-width: 19.5mm;
+  }
+  .back-sign-label {
+    border-top: 0.2mm solid #94a3b8;
+    padding-top: 0.4mm;
+    margin-top: 0.4mm;
+    width: 100%;
+    font-size: 4.15pt;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.1;
   }`;
 }
 
@@ -855,9 +909,9 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
       <path d="M0,0 L216,0 L216,13 C174,13 148,54 0,68 Z" fill="${primary}" />
     </svg>
 
-    <svg class="wave-svg back-wave-bottom" viewBox="0 0 216 30" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,26 Q142,24 216,0 L216,30 L0,30 Z" fill="${accent}" />
-      <path d="M0,28 Q148,26 216,6 L216,30 L0,30 Z" fill="${primary}" />
+    <svg class="wave-svg back-wave-bottom" viewBox="0 0 216 18" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,15 Q128,13 216,0 L216,18 L0,18 Z" fill="${accent}" />
+      <path d="M0,16.5 Q134,15 216,4 L216,18 L0,18 Z" fill="${primary}" />
     </svg>
 
     <div class="back-inner">
@@ -879,17 +933,6 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
         </div>
       </div>
 
-      <div class="auth-sign-row">
-        <div>
-          <div class="auth-title">Signature Authority</div>
-          <div class="auth-sub">${escapeHtml(company.assets?.signatoryDesignation || 'Authorized Signatory')}</div>
-        </div>
-        <div class="auth-assets">
-          ${signSrc ? `<img class="id-sign-img" data-clean-asset="signature" src="${signSrc}" alt="Authorized Signature" />` : ''}
-          ${stampSrc ? `<img class="id-stamp-img" data-clean-asset="stamp" src="${stampSrc}" alt="Official Seal" />` : ''}
-        </div>
-      </div>
-
       <div class="qr-section">
         <div class="qr-box">
           <img src="${qrDataUrl}" alt="Verification QR" />
@@ -897,27 +940,41 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
         <div class="qr-caption">ID: ${escapeHtml(employee.employeeId)} &bull; Scan QR to Verify</div>
       </div>
 
-      <div class="back-contact-list">
-        <div class="back-contact-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-          <span>${escapeHtml(company.address)}</span>
+      <div class="back-bottom-row">
+        <div class="back-contact-list">
+          <div class="back-contact-item">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            <span>${escapeHtml(company.address)}</span>
+          </div>
+          <div class="back-contact-item">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <span>${escapeHtml(company.email)}</span>
+          </div>
+          <div class="back-contact-item">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
+            <span>${escapeHtml(company.phone)}</span>
+          </div>
+          ${
+            company.website
+              ? `<div class="back-contact-item">
+                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2zm.04 5.56c.6-1.11 1.06-2.31 1.38-3.56h3.17a8.03 8.03 0 0 1-4.55 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                   <span>${escapeHtml(company.website)}</span>
+                 </div>`
+              : ''
+          }
         </div>
-        <div class="back-contact-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span>${escapeHtml(company.email)}</span>
+
+        <div class="back-sign-seal-box">
+          ${
+            stampSrc || signSrc
+              ? `<div class="sign-seal-stage ${stampSrc && signSrc ? 'has-both' : ''}">
+                   ${stampSrc ? `<img class="id-stamp-img" data-clean-asset="stamp" src="${stampSrc}" alt="Official Seal" />` : ''}
+                   ${signSrc ? `<img class="id-sign-img" data-clean-asset="signature" src="${signSrc}" alt="Authorized Signature" />` : ''}
+                 </div>`
+              : ''
+          }
+          <div class="back-sign-label">${escapeHtml(company.assets?.signatoryDesignation || 'Authorized Signatory')}</div>
         </div>
-        <div class="back-contact-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
-          <span>${escapeHtml(company.phone)}</span>
-        </div>
-        ${
-          company.website
-            ? `<div class="back-contact-item">
-                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2zm.04 5.56c.6-1.11 1.06-2.31 1.38-3.56h3.17a8.03 8.03 0 0 1-4.55 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
-                 <span>${escapeHtml(company.website)}</span>
-               </div>`
-            : ''
-        }
       </div>
     </div>
   </div>`;

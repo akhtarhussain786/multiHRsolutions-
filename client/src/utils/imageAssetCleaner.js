@@ -146,7 +146,7 @@ export function cleanAssetCanvas(sourceImage, maxDim = 900) {
         const dist = Math.sqrt(dr * dr + dg * dg + db * db);
 
         // Paper shadow or uniform paper near background luminance & low color saturation
-        const isNeutralPaper = chroma < 20 && lum > bgLum - 34;
+        const isNeutralPaper = chroma < 18 && lum > bgLum - 42;
         const strength = isNeutralPaper
           ? Math.max(0, dist - 26)
           : Math.max(dist - 14, (bgLum - lum) * 1.1, chroma * 1.35);
