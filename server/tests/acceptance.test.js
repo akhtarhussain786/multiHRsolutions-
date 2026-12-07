@@ -148,3 +148,38 @@ test('Bulk employee CSV import & A4 multi-card print sheet rendering', async () 
   assert.ok(sheetHtml.includes('(FRONT)'));
   assert.ok(sheetHtml.includes('(BACK)'));
 });
+
+test('ID card rendering includes clean signature & seal containers and cleanup script', async () => {
+  const rendered = await renderDocumentHtml({
+    company: {
+      name: 'Test Org',
+      legalName: 'Test Org Pvt Ltd',
+      code: 'TST',
+      address: 'Siwan',
+      phone: '+91-9999999999',
+      email: 'hr@test.in',
+      theme: { primaryColor: '#0f2d52', accentColor: '#d97706' },
+      assets: {
+        signatureUrl: 'data:image/png;base64,iVBORw0KGgo=',
+        stampUrl: 'data:image/png;base64,iVBORw0KGgo=',
+      },
+    },
+    documentType: 'employee_id_card',
+    documentNumber: 'TST-ID-1',
+    employee: {
+      employeeId: 'TST-01',
+      fullName: 'Test User',
+      fatherOrGuardianName: 'Guardian',
+      designation: 'Executive',
+      department: 'HR',
+      mobile: '9999999999',
+      joiningDate: new Date('2026-12-01'),
+    },
+    verificationUrl: 'https://verify.test.in/verify/token',
+  });
+
+  assert.equal(rendered.pageFormat, 'ID_CARD');
+  assert.ok(rendered.html.includes('class="id-sign-img" data-clean-asset="signature"'));
+  assert.ok(rendered.html.includes('class="id-stamp-img" data-clean-asset="stamp"'));
+  assert.ok(rendered.html.includes('window.__assetsCleanReady'));
+});

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Plus, Save, Upload } from 'lucide-react';
+import { Building2, Plus, Save, Sparkles, Upload } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
+import { cleanImageFileForUpload, cleanImageUrlToFile } from '../utils/imageAssetCleaner.js';
 
 export default function CompanySetupPage() {
   const { user, companies, activeCompany, refreshCompanies, selectCompany } = useAuth();
@@ -49,17 +50,44 @@ export default function CompanySetupPage() {
     setMsg('');
     setErr('');
     try {
+      const needsBgClean = assetField === 'stampUrl' || assetField === 'signatureUrl';
+      const uploadFile = needsBgClean ? await cleanImageFileForUpload(file) : file;
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', uploadFile);
       const res = await apiRequest(`/companies/${form._id}/assets/${assetField}`, {
         method: 'POST',
         body: fd,
       });
       setForm(res.company);
       await refreshCompanies();
-      setMsg(`Uploaded ${assetField.replace('Url', '')} successfully.`);
+      setMsg(
+        needsBgClean
+          ? `Uploaded & auto-cleaned ${assetField.replace('Url', '')} background successfully.`
+          : `Uploaded ${assetField.replace('Url', '')} successfully.`
+      );
     } catch (error) {
       setErr(error.message);
+    }
+  };
+
+  const handleCleanExistingAsset = async (assetField) => {
+    const existingUrl = form?.assets?.[assetField];
+    if (!existingUrl || !form?._id) return;
+    setMsg('');
+    setErr('');
+    try {
+      const cleanedFile = await cleanImageUrlToFile(existingUrl, `${assetField.replace('Url', '')}-clean.png`);
+      const fd = new FormData();
+      fd.append('file', cleanedFile);
+      const res = await apiRequest(`/companies/${form._id}/assets/${assetField}`, {
+        method: 'POST',
+        body: fd,
+      });
+      setForm(res.company);
+      await refreshCompanies();
+      setMsg(`Removed background & trimmed ${assetField.replace('Url', '')} successfully.`);
+    } catch (error) {
+      setErr(error.message || 'Unable to clean existing asset background.');
     }
   };
 
@@ -239,43 +267,64 @@ export default function CompanySetupPage() {
             { field: 'signatureUrl', label: 'Authorized Signature' },
             { field: 'letterheadBgUrl', label: 'Letterhead Background (Optional)' },
           ].map((item) => (
-            <div
-              key={item.field}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                padding: 10,
-                border: '1px solid #e2e8f0',
-                borderRadius: 8,
-                marginBottom: 10,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div key={item.field} className="asset-upload-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
                 {form.assets?.[item.field] ? (
                   <img
                     src={form.assets[item.field]}
                     alt={item.label}
-                    style={{ width: 48, height: 48, objectFit: 'contain', background: '#f8fafc', borderRadius: 6 }}
+                    style={{
+                      width: 56,
+                      height: 48,
+                      objectFit: 'contain',
+                      background:
+                        item.field === 'stampUrl' || item.field === 'signatureUrl'
+                          ? 'repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 10px 10px'
+                          : '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: 6,
+                      padding: 2,
+                    }}
                   />
                 ) : (
-                  <div style={{ width: 48, height: 48, background: '#f1f5f9', borderRadius: 6 }} />
+                  <div style={{ width: 56, height: 48, background: '#f1f5f9', borderRadius: 6 }} />
                 )}
                 <div>
                   <strong style={{ fontSize: 13 }}>{item.label}</strong>
-                  <div style={{ fontSize: 11.5, color: '#64748b' }}>PNG / JPG / SVG</div>
+                  <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                    {item.field === 'stampUrl' || item.field === 'signatureUrl'
+                      ? 'Auto-removes background on upload (PNG / JPG / SVG)'
+                      : 'PNG / JPG / SVG'}
+                  </div>
                 </div>
               </div>
-              <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
-                <Upload size={13} /> Upload
-                <input
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => handleAssetUpload(item.field, e.target.files?.[0])}
-                />
-              </label>
+              <div className="asset-upload-actions">
+                {(item.field === 'stampUrl' || item.field === 'signatureUrl') &&
+                  form.assets?.[item.field] &&
+                  !String(form.assets[item.field]).startsWith('data:image/svg+xml') && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      title="Remove dark/white background and trim margins"
+                      onClick={() => handleCleanExistingAsset(item.field)}
+                    >
+                      <Sparkles size={13} /> Fix Bg
+                    </button>
+                  )}
+                <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                  <Upload size={13} /> Upload
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      handleAssetUpload(item.field, file);
+                    }}
+                  />
+                </label>
+              </div>
             </div>
           ))}
 

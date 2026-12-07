@@ -94,8 +94,8 @@ export default function PublicVerifyPage() {
       />
 
       <main style={{ width: '100%', maxWidth: 460 }}>
-        <div className="card" style={{ padding: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <div className="card verify-card">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <ShieldCheck size={20} color="#0f2d52" />
               <strong style={{ fontSize: 14 }}>Official ID Verification</strong>

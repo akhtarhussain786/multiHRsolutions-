@@ -10,9 +10,11 @@ import {
   FileText,
   Lock,
   Mail,
+  Menu,
   QrCode,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 
@@ -36,6 +38,7 @@ const WORKFLOW_STEPS = [
 
 export default function LandingPage({ section = '' }) {
   const [companies, setCompanies] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/public/portal-summary')
@@ -113,13 +116,23 @@ export default function LandingPage({ section = '' }) {
               </div>
             </div>
 
-            <nav aria-label="Public Navigation" className="lp-nav-links">
-              <Link to="/workflow" className="lp-link">Workflow</Link>
-              <Link to="/documents" className="lp-link">Documents</Link>
-              <Link to="/features" className="lp-link">Capabilities</Link>
-              <Link to="/companies" className="lp-link">Companies</Link>
-              <Link to="/verify" className="lp-link">Verify ID</Link>
-              <Link to="/login" className="btn btn-accent">
+            <button
+              type="button"
+              className="lp-menu-toggle"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            <nav aria-label="Public Navigation" className={`lp-nav-links ${menuOpen ? 'open' : ''}`}>
+              <Link to="/workflow" className="lp-link" onClick={() => setMenuOpen(false)}>Workflow</Link>
+              <Link to="/documents" className="lp-link" onClick={() => setMenuOpen(false)}>Documents</Link>
+              <Link to="/features" className="lp-link" onClick={() => setMenuOpen(false)}>Capabilities</Link>
+              <Link to="/companies" className="lp-link" onClick={() => setMenuOpen(false)}>Companies</Link>
+              <Link to="/verify" className="lp-link" onClick={() => setMenuOpen(false)}>Verify ID</Link>
+              <Link to="/login" className="btn btn-accent" onClick={() => setMenuOpen(false)}>
                 Admin Login <ArrowRight size={15} />
               </Link>
             </nav>

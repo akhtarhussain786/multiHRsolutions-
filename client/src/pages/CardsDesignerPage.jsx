@@ -155,7 +155,7 @@ export default function CardsDesignerPage() {
         <div>
           <h1 style={{ margin: 0, fontSize: 20 }}>ID Card &amp; Visiting Card Designer ({activeCompany?.code})</h1>
           <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#64748b' }}>
-            Single CR80/Visiting Card PDFs or Bulk A4 Print Sheets (8 cards per A4 page with cut guides).
+            Single CR80/Visiting Card PDFs or Bulk A4 Print Sheets (6 ID cards / 8 Visiting cards per A4 page with cut guides).
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -171,7 +171,7 @@ export default function CardsDesignerPage() {
             className={`btn btn-sm ${mode === 'sheet' ? 'btn-primary' : 'btn-outline'}`}
             onClick={() => setMode('sheet')}
           >
-            <Layers size={14} /> A4 Multi-Card Sheet (8/Page)
+            <Layers size={14} /> A4 Multi-Card Sheet ({cardType === 'employee_id_card' ? '6/Page' : '8/Page'})
           </button>
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function CardsDesignerPage() {
           <div className="field">
             <label>Card Format</label>
             <select className="select" value={cardType} onChange={(e) => setCardType(e.target.value)}>
-              <option value="employee_id_card">Employee ID Card (85.6mm × 54mm + QR)</option>
+              <option value="employee_id_card">Employee ID Card (54mm × 85.6mm Vertical + QR)</option>
               <option value="visiting_card">Business Visiting Card (90mm × 54mm)</option>
             </select>
           </div>

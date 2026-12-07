@@ -48,6 +48,7 @@ export function createApp() {
   app.use(compression());
   app.use((req, res, next) => {
     const requestHost = req.get('host');
+    const isLocalRequest = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(requestHost || '');
     cors({
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
@@ -55,6 +56,9 @@ export function createApp() {
         try {
           const parsedOrigin = new URL(origin);
           if (requestHost && parsedOrigin.host === requestHost) {
+            return callback(null, true);
+          }
+          if (isLocalRequest && /^(localhost|127\.0\.0\.1)$/i.test(parsedOrigin.hostname)) {
             return callback(null, true);
           }
         } catch {

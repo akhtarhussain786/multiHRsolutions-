@@ -111,7 +111,7 @@ export function AppShell() {
             >
               <Menu size={19} />
             </button>
-            <label htmlFor="active-company-select" style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>
+            <label htmlFor="active-company-select" className="topbar-company-label">
               COMPANY:
             </label>
             <select
@@ -139,7 +139,7 @@ export function AppShell() {
             )}
           </div>
 
-          <div className="topbar-badge-desktop" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="topbar-badge-desktop">
             <span className="badge badge-slate">Employees Only • Isolated Data</span>
           </div>
         </header>

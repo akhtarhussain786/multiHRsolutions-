@@ -7,14 +7,16 @@ import { Maximize2, Minimize2, Printer, ZoomIn } from 'lucide-react';
  */
 export function DocumentPreviewCanvas({ html, pageFormat = 'A4', title = 'Document Preview' }) {
   const containerRef = useRef(null);
+  const modalContainerRef = useRef(null);
   const inlineFrameRef = useRef(null);
   const modalFrameRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(720);
+  const [modalContainerWidth, setModalContainerWidth] = useState(840);
   const [zoomMode, setZoomMode] = useState('fit'); // 'fit' | 'actual'
   const [expanded, setExpanded] = useState(false);
 
   const isCard = pageFormat === 'ID_CARD' || pageFormat === 'VISITING_CARD';
-  const minHeightPx = isCard ? 520 : 1123;
+  const minHeightPx = pageFormat === 'ID_CARD' ? 390 : isCard ? 520 : 1123;
   const [measuredHeight, setMeasuredHeight] = useState(minHeightPx);
 
   useEffect(() => {
@@ -33,7 +35,20 @@ export function DocumentPreviewCanvas({ html, pageFormat = 'A4', title = 'Docume
     return () => ro.disconnect();
   }, []);
 
-  const paperWidthPx = isCard ? 460 : 794; // 210mm @ 96dpi
+  useEffect(() => {
+    if (!expanded) return;
+    const el = modalContainerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        setModalContainerWidth(entry.contentRect.width);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [expanded]);
+
+  const paperWidthPx = pageFormat === 'ID_CARD' ? 480 : isCard ? 460 : 794; // 210mm @ 96dpi
   const paperHeightPx = Math.max(minHeightPx, measuredHeight);
 
   const syncIframeHeight = (frameEl) => {
@@ -51,25 +66,27 @@ export function DocumentPreviewCanvas({ html, pageFormat = 'A4', title = 'Docume
     }
   };
 
-  const availableWidth = Math.max(260, containerWidth - 32);
+  const availableWidth = Math.max(240, containerWidth - 24);
+  const modalAvailableWidth = Math.max(240, modalContainerWidth - 24);
   const fitScale = Math.min(1, availableWidth / paperWidthPx);
+  const modalFitScale = Math.min(1, Math.min(820, modalAvailableWidth) / paperWidthPx);
   const activeScale = zoomMode === 'actual' ? 1 : fitScale;
 
   const renderCanvas = (inModal = false) => {
-    const scale = inModal ? Math.min(1, 820 / paperWidthPx) : activeScale;
+    const scale = inModal ? modalFitScale : activeScale;
     const heightPx = Math.ceil(paperHeightPx * scale);
 
     return (
       <div
-        ref={inModal ? undefined : containerRef}
+        ref={inModal ? modalContainerRef : containerRef}
         style={{
           background: '#e2e8f0',
           border: '1px solid #cbd5e1',
           borderRadius: 8,
-          padding: 16,
-          overflowX: zoomMode === 'actual' ? 'auto' : 'hidden',
+          padding: 12,
+          overflowX: zoomMode === 'actual' && !inModal ? 'auto' : 'hidden',
           overflowY: 'auto',
-          maxHeight: inModal ? '78vh' : 780,
+          maxHeight: inModal ? '76dvh' : 780,
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'flex-start',
@@ -109,7 +126,7 @@ export function DocumentPreviewCanvas({ html, pageFormat = 'A4', title = 'Docume
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
+      <div className="preview-toolbar">
         <button
           type="button"
           className={`btn btn-sm ${zoomMode === 'fit' ? 'btn-primary' : 'btn-outline'}`}

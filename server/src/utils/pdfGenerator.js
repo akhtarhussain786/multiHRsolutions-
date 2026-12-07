@@ -61,6 +61,14 @@ export async function generatePdfBufferFromHtml(html, pageFormat = 'A4') {
   const page = await browser.newPage();
   try {
     await page.setContent(html, { waitUntil: 'networkidle0' });
+    await page.evaluate(async () => {
+      if (window.__assetsCleanReady) {
+        await Promise.race([
+          window.__assetsCleanReady,
+          new Promise((resolve) => setTimeout(resolve, 2000)),
+        ]);
+      }
+    });
 
     const pdfOptions = {
       printBackground: true,
@@ -68,8 +76,8 @@ export async function generatePdfBufferFromHtml(html, pageFormat = 'A4') {
     };
 
     if (pageFormat === 'ID_CARD') {
-      pdfOptions.width = '85.6mm';
-      pdfOptions.height = '54mm';
+      pdfOptions.width = '54mm';
+      pdfOptions.height = '85.6mm';
       pdfOptions.margin = { top: 0, right: 0, bottom: 0, left: 0 };
     } else if (pageFormat === 'VISITING_CARD') {
       pdfOptions.width = '90mm';
