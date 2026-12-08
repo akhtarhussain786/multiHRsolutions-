@@ -163,6 +163,7 @@ export function createApp() {
         );
       }
 
+      res.setHeader('Cache-Control', 'no-store');
       res.type('text/html').send(html);
     });
   }
