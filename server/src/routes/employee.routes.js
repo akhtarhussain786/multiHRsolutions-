@@ -1,6 +1,7 @@
 import express from 'express';
 import { Company } from '../models/Company.js';
 import { Employee } from '../models/Employee.js';
+import { EmployeeVerificationCard } from '../models/EmployeeVerificationCard.js';
 import { JobProfile } from '../models/JobProfile.js';
 import { hasCompanyAccess, requireAuth, requireCompanyAccess } from '../middleware/auth.js';
 import { uploadImage, uploadSpreadsheet } from '../middleware/upload.js';
@@ -303,5 +304,32 @@ router.post(
     }
   }
 );
+
+router.delete('/:id', requireAuth, async (req, res, next) => {
+  try {
+    const emp = await Employee.findById(req.params.id);
+    if (!emp) return res.status(404).json({ error: 'Employee not found.' });
+    if (!hasCompanyAccess(req.user, emp.companyId)) {
+      return res.status(403).json({ error: 'Access denied for this company employee.' });
+    }
+
+    await EmployeeVerificationCard.deleteMany({ employeeObjectId: emp._id });
+    await Employee.deleteOne({ _id: emp._id });
+
+    await recordAudit({
+      companyId: emp.companyId,
+      user: req.user,
+      action: 'EMPLOYEE_DELETED',
+      entityType: 'Employee',
+      entityId: emp._id,
+      summary: `Deleted employee ${emp.fullName} (${emp.employeeId}).`,
+      req,
+    });
+
+    res.json({ deleted: true, id: emp._id });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;

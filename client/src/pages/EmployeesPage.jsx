@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Plus, Search, Upload, UserCheck } from 'lucide-react';
+import { Download, Plus, Search, Trash2, Upload, UserCheck } from 'lucide-react';
 import { apiRequest, downloadBlobWithAuth } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
@@ -115,6 +115,21 @@ export default function EmployeesPage() {
       setEditing(null);
       setPendingPhotoFile(null);
       setPendingPhotoPreview('');
+      await load();
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleDelete = async (emp) => {
+    if (!window.confirm(`Delete employee "${emp.fullName}" (${emp.employeeId})? This will also remove their active QR verification card.`)) {
+      return;
+    }
+    setErr('');
+    setMsg('');
+    try {
+      await apiRequest(`/employees/${emp._id}`, { method: 'DELETE' });
+      setMsg(`Deleted employee ${emp.fullName} (${emp.employeeId}).`);
       await load();
     } catch (error) {
       setErr(error.message);
@@ -268,21 +283,31 @@ export default function EmployeesPage() {
                     </span>
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => {
-                        setErr('');
-                        setEditing({
-                          ...emp,
-                          joiningDate: emp.joiningDate ? String(emp.joiningDate).slice(0, 10) : '',
-                          dob: emp.dob ? String(emp.dob).slice(0, 10) : '',
-                          idExpiryDate: emp.idExpiryDate ? String(emp.idExpiryDate).slice(0, 10) : '',
-                        });
-                      }}
-                    >
-                      Edit
-                    </button>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => {
+                          setErr('');
+                          setEditing({
+                            ...emp,
+                            joiningDate: emp.joiningDate ? String(emp.joiningDate).slice(0, 10) : '',
+                            dob: emp.dob ? String(emp.dob).slice(0, 10) : '',
+                            idExpiryDate: emp.idExpiryDate ? String(emp.idExpiryDate).slice(0, 10) : '',
+                          });
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDelete(emp)}
+                        title="Delete Employee"
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

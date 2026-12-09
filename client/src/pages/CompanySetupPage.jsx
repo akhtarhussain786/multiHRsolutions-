@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Plus, Save, Sparkles, Upload } from 'lucide-react';
+import { Building2, Plus, Save, Sparkles, Trash2, Upload } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
@@ -112,6 +112,26 @@ export default function CompanySetupPage() {
         numberingPrefix: '',
       });
       setMsg(`Created company ${res.company.legalName}.`);
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleDeleteCompany = async () => {
+    if (!form?._id) return;
+    if (
+      !window.confirm(
+        `Delete company "${form.legalName}" (${form.code})? This will permanently delete all employees, templates, documents, and QR cards for this company.`
+      )
+    ) {
+      return;
+    }
+    setMsg('');
+    setErr('');
+    try {
+      await apiRequest(`/companies/${form._id}`, { method: 'DELETE' });
+      await refreshCompanies();
+      setMsg(`Deleted company ${form.legalName}.`);
     } catch (error) {
       setErr(error.message);
     }
@@ -254,9 +274,16 @@ export default function CompanySetupPage() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary">
-            <Save size={15} /> Save Company Setup
-          </button>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="submit" className="btn btn-primary">
+              <Save size={15} /> Save Company Setup
+            </button>
+            {user?.role === 'super_admin' && companies.length > 1 && (
+              <button type="button" className="btn btn-danger" onClick={handleDeleteCompany}>
+                <Trash2 size={15} /> Delete Company
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="card">

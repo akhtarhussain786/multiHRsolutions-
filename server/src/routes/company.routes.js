@@ -1,5 +1,11 @@
 import express from 'express';
 import { Company } from '../models/Company.js';
+import { Employee } from '../models/Employee.js';
+import { EmployeeVerificationCard } from '../models/EmployeeVerificationCard.js';
+import { JobProfile } from '../models/JobProfile.js';
+import { DocumentTemplate } from '../models/DocumentTemplate.js';
+import { IssuedDocument } from '../models/IssuedDocument.js';
+import { User } from '../models/User.js';
 import { hasCompanyAccess, requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadImage } from '../middleware/upload.js';
 import { encryptSecret } from '../utils/crypto.js';
@@ -240,5 +246,41 @@ router.post(
     }
   }
 );
+
+router.delete('/:id', requireAuth, requireRole('super_admin'), async (req, res, next) => {
+  try {
+    const totalCompanies = await Company.countDocuments();
+    if (totalCompanies <= 1) {
+      return res.status(400).json({ error: 'Cannot delete the only remaining company.' });
+    }
+
+    const company = await Company.findById(req.params.id);
+    if (!company) return res.status(404).json({ error: 'Company not found.' });
+
+    await Promise.all([
+      EmployeeVerificationCard.deleteMany({ companyId: company._id }),
+      Employee.deleteMany({ companyId: company._id }),
+      JobProfile.deleteMany({ companyId: company._id }),
+      DocumentTemplate.deleteMany({ companyId: company._id }),
+      IssuedDocument.deleteMany({ companyId: company._id }),
+      User.updateMany({}, { $pull: { assignedCompanyIds: company._id } }),
+    ]);
+    await Company.deleteOne({ _id: company._id });
+
+    await recordAudit({
+      companyId: company._id,
+      user: req.user,
+      action: 'COMPANY_DELETED',
+      entityType: 'Company',
+      entityId: company._id,
+      summary: `Deleted company ${company.legalName} (${company.code}) and associated records.`,
+      req,
+    });
+
+    res.json({ deleted: true, id: company._id });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;
