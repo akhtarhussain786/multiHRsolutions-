@@ -733,4 +733,37 @@ router.post('/cards-sheet/pdf', requireAuth, requireCompanyAccess((req) => req.b
   }
 });
 
+router.delete('/:id', requireAuth, async (req, res, next) => {
+  try {
+    const doc = await IssuedDocument.findById(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found.' });
+    if (!hasCompanyAccess(req.user, doc.companyId)) {
+      return res.status(403).json({ error: 'Access denied for this company document.' });
+    }
+
+    if (doc.pdfFilename) {
+      const pdfPath = path.join(env.generatedPdfDir, doc.pdfFilename);
+      if (fs.existsSync(pdfPath)) {
+        fs.unlinkSync(pdfPath);
+      }
+    }
+
+    await IssuedDocument.deleteOne({ _id: doc._id });
+
+    await recordAudit({
+      companyId: doc.companyId,
+      user: req.user,
+      action: 'DOCUMENT_DELETED',
+      entityType: 'IssuedDocument',
+      entityId: doc._id,
+      summary: `Deleted issued document ${doc.documentNumber} (${doc.documentType}) for ${doc.snapshot?.employee?.fullName || 'employee'}.`,
+      req,
+    });
+
+    res.json({ deleted: true, id: doc._id });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Mail, MessageCircle, RefreshCw, Search } from 'lucide-react';
+import { Download, Mail, MessageCircle, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { apiRequest, downloadPdfWithAuth } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
@@ -76,6 +76,21 @@ export default function DocumentHistoryPage() {
       }
       await load();
       setMsg(`WhatsApp (${doc.documentNumber}): ${res.result.status} — ${res.result.providerResponse}`);
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleDelete = async (doc) => {
+    if (!window.confirm(`Delete issued document "${doc.documentNumber}" (${doc.snapshot?.employee?.fullName || ''})?`)) {
+      return;
+    }
+    setErr('');
+    setMsg('');
+    try {
+      await apiRequest(`/documents/${doc._id}`, { method: 'DELETE' });
+      setMsg(`Deleted document ${doc.documentNumber}.`);
+      await load();
     } catch (error) {
       setErr(error.message);
     }
@@ -177,6 +192,14 @@ export default function DocumentHistoryPage() {
                         }}
                       >
                         <RefreshCw size={13} /> Reissue
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDelete(d)}
+                        title="Delete Document"
+                      >
+                        <Trash2 size={13} /> Delete
                       </button>
                     </div>
                   </td>
