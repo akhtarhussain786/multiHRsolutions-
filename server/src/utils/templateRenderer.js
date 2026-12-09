@@ -1071,19 +1071,6 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
       <path d="M0,62 L0,24 Q108,-6 216,24 L216,62 Z" fill="${accent}" />
       <path d="M0,62 L0,29 Q108,0 216,29 L216,62 Z" fill="${primary}" />
     </svg>
-
-    <div class="front-brand-bottom">
-      ${
-        logoSrc
-          ? `<img class="brand-badge" src="${logoSrc}" alt="Logo" />`
-          : `<div class="brand-badge">${escapeHtml(company.code || 'HR')}</div>`
-      }
-      <div class="brand-divider"></div>
-      <div class="brand-text-wrap">
-        <div class="front-company">${escapeHtml(company.legalName)}</div>
-        ${company.tagline ? `<div class="front-tagline">${escapeHtml(company.tagline)}</div>` : ''}
-      </div>
-    </div>
   </div>`;
 
   const backHtml = `
