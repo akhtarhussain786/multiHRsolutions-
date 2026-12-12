@@ -12,7 +12,7 @@ import { env } from '../config/env.js';
 import { generateVerificationToken } from '../utils/crypto.js';
 import { calculateSalarySlip } from '../utils/salaryCalculator.js';
 import { renderDocumentHtml, renderMultiCardSheetHtml } from '../utils/templateRenderer.js';
-import { generatePdfBufferFromHtml } from '../utils/pdfGenerator.js';
+import { generatePdfBufferFromHtml, generatePngBufferFromHtml } from '../utils/pdfGenerator.js';
 import { sendDocumentEmail } from '../utils/mailer.js';
 import { dispatchWhatsApp } from '../utils/whatsapp.js';
 import { recordAudit } from '../utils/audit.js';
@@ -134,7 +134,7 @@ router.post('/preview', requireAuth, requireCompanyAccess((req) => req.body.comp
     }
 
     let verificationUrl = '';
-    if (documentType === 'employee_id_card') {
+    if (documentType === 'employee_id_card' || documentType === 'visiting_card') {
       const existingCard = await EmployeeVerificationCard.findOne({
         companyId: company._id,
         employeeObjectId: employee._id,
@@ -205,7 +205,7 @@ router.post('/issue', requireAuth, requireCompanyAccess((req) => req.body.compan
     let verificationToken = '';
     let verificationUrl = '';
 
-    if (documentType === 'employee_id_card') {
+    if (documentType === 'employee_id_card' || documentType === 'visiting_card') {
       if (!issueNewIdToken) {
         verificationCard = await EmployeeVerificationCard.findOne({
           companyId: company._id,
@@ -493,7 +493,7 @@ router.get('/:id/pdf', requireAuth, async (req, res, next) => {
 
     const side = ['front', 'back'].includes(String(req.query.side)) ? String(req.query.side) : 'both';
     let pdfBuffer;
-    if (side !== 'both' && doc.documentType === 'employee_id_card') {
+    if (side !== 'both' && (doc.documentType === 'employee_id_card' || doc.documentType === 'visiting_card')) {
       const [companyDoc, employeeDoc] = await Promise.all([
         Company.findById(doc.companyId).lean(),
         Employee.findById(doc.employeeObjectId).lean(),
@@ -537,6 +537,43 @@ router.get('/:id/pdf', requireAuth, async (req, res, next) => {
   }
 });
 
+router.get('/:id/png', requireAuth, async (req, res, next) => {
+  try {
+    const doc = await IssuedDocument.findById(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found.' });
+    if (!hasCompanyAccess(req.user, doc.companyId)) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    if (doc.documentType !== 'employee_id_card' && doc.documentType !== 'visiting_card') {
+      return res.status(400).json({ error: 'PNG export is supported for ID Cards and Visiting Cards.' });
+    }
+
+    const side = req.query.side === 'back' ? 'back' : 'front';
+    const [companyDoc, employeeDoc] = await Promise.all([
+      Company.findById(doc.companyId).lean(),
+      Employee.findById(doc.employeeObjectId).lean(),
+    ]);
+    const { html } = await renderDocumentHtml({
+      company: companyDoc || doc.snapshot?.company,
+      documentType: doc.documentType,
+      documentNumber: doc.documentNumber,
+      issueDate: doc.issueDate,
+      employee: employeeDoc || doc.snapshot?.employee,
+      overrides: doc.snapshot?.overrides || {},
+      verificationUrl: doc.snapshot?.verificationUrl || '',
+      side,
+    });
+    const selector = doc.documentType === 'visiting_card' ? '.vcard' : '.card-sheet';
+    const pngBuffer = await generatePngBufferFromHtml(html, selector);
+    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-300DPI.png`;
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+    res.send(pngBuffer);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/:id/email', requireAuth, async (req, res, next) => {
   try {
     const doc = await IssuedDocument.findById(req.params.id);
@@ -553,7 +590,7 @@ router.post('/:id/email', requireAuth, async (req, res, next) => {
 
     const side = ['front', 'back'].includes(String(req.query.side)) ? String(req.query.side) : 'both';
     let pdfBuffer;
-    if (side !== 'both' && doc.documentType === 'employee_id_card') {
+    if (side !== 'both' && (doc.documentType === 'employee_id_card' || doc.documentType === 'visiting_card')) {
       const [companyDoc, employeeDoc] = await Promise.all([
         Company.findById(doc.companyId).lean(),
         Employee.findById(doc.employeeObjectId).lean(),
@@ -681,7 +718,7 @@ async function buildCardSheetData({ companyId, cardType, employeeIds = [], side 
 
   for (const emp of employees) {
     let verificationUrl = '';
-    if (cardType === 'employee_id_card') {
+    if (cardType === 'employee_id_card' || cardType === 'visiting_card') {
       let card = await EmployeeVerificationCard.findOne({
         companyId: company._id,
         employeeObjectId: emp._id,
@@ -770,6 +807,43 @@ router.post('/cards-sheet/pdf', requireAuth, requireCompanyAccess((req) => req.b
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${company.code}-${cardType}-A4-Sheet.pdf"`);
     res.send(pdfBuffer);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/:id/png', requireAuth, async (req, res, next) => {
+  try {
+    const doc = await IssuedDocument.findById(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found.' });
+    if (!hasCompanyAccess(req.user, doc.companyId)) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    if (doc.documentType !== 'employee_id_card' && doc.documentType !== 'visiting_card') {
+      return res.status(400).json({ error: 'PNG export is supported for ID Cards and Visiting Cards.' });
+    }
+
+    const side = req.query.side === 'back' ? 'back' : 'front';
+    const [companyDoc, employeeDoc] = await Promise.all([
+      Company.findById(doc.companyId).lean(),
+      Employee.findById(doc.employeeObjectId).lean(),
+    ]);
+    const { html } = await renderDocumentHtml({
+      company: companyDoc || doc.snapshot?.company,
+      documentType: doc.documentType,
+      documentNumber: doc.documentNumber,
+      issueDate: doc.issueDate,
+      employee: employeeDoc || doc.snapshot?.employee,
+      overrides: doc.snapshot?.overrides || {},
+      verificationUrl: doc.snapshot?.verificationUrl || '',
+      side,
+    });
+    const selector = doc.documentType === 'visiting_card' ? '.vcard' : '.card-sheet';
+    const pngBuffer = await generatePngBufferFromHtml(html, selector);
+    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-300DPI.png`;
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+    res.send(pngBuffer);
   } catch (err) {
     next(err);
   }

@@ -1396,80 +1396,415 @@ function buildIdCardHtml(params) {
 </html>`;
 }
 
-function getVisitingCardCss({ primary, accent }) {
+function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
+  const navy = primary || '#071D3A';
   return `
   .vcard {
-    width: 90mm;
-    height: 54mm;
+    width: 94.9mm;
+    height: 56.8mm;
+    padding: 3mm;
     position: relative;
     overflow: hidden;
-    border: 0.3mm solid #cbd5e1;
+    background: ${navy};
+    font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif;
+  }
+  .vcard-back-wrap {
     background: #ffffff;
   }
-  .v-front { display: flex; height: 100%; }
-  .v-stripe { width: 5mm; background: linear-gradient(180deg, ${primary} 0%, ${accent} 100%); }
-  .v-content {
-    flex: 1;
-    padding: 5mm 6mm;
+  .vcard-safe {
+    width: 88.9mm;
+    height: 50.8mm;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .v-bleed-guide {
+    position: absolute;
+    inset: 3mm;
+    border: 0.15mm dashed rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .vcard-back-wrap .v-bleed-guide {
+    border-color: rgba(7, 29, 58, 0.14);
+  }
+  @media print {
+    .v-bleed-guide { display: none; }
+  }
+
+  /* Front Side */
+  .v-front-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% 18%, rgba(230, 179, 35, 0.14) 0%, transparent 48%),
+                linear-gradient(135deg, #041226 0%, ${navy} 55%, #0c2b54 100%);
+    z-index: 0;
+  }
+  .v-geo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .v-front-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 3.4mm 4.2mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
-  .v-top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .v-logo { height: 11mm; max-width: 24mm; object-fit: contain; }
-  .v-name { font-size: 11.5pt; font-weight: 800; color: ${primary}; margin: 0; }
-  .v-role { font-size: 8pt; font-weight: 600; color: ${accent}; margin-top: 0.8mm; }
-  .v-contact { font-size: 7pt; color: #334155; line-height: 1.5; border-top: 0.3mm solid #e2e8f0; padding-top: 2.5mm; }
-  .v-back {
+  .v-front-top {
+    display: flex;
+    align-items: center;
+    gap: 2.2mm;
+  }
+  .v-logo-box {
+    width: 8.6mm;
+    height: 8.6mm;
+    border-radius: 1.6mm;
+    background: #ffffff;
+    padding: 0.7mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 0.35mm solid ${gold};
+  }
+  .v-logo-box img {
+    width: 100%;
     height: 100%;
-    background: ${primary};
+    object-fit: contain;
+    display: block;
+  }
+  .v-logo-fallback {
+    font-size: 6.5pt;
+    font-weight: 800;
+    color: ${navy};
+  }
+  .v-brand-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .v-brand-title {
+    font-size: 8.5pt;
+    font-weight: 800;
+    letter-spacing: 1px;
     color: #ffffff;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .v-brand-sub {
+    font-size: 4.5pt;
+    color: #f3d15b;
+    letter-spacing: 0.4px;
+    margin-top: 0.4mm;
+    text-transform: uppercase;
+  }
+  .v-front-main {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    margin: auto 0;
+  }
+  .v-photo-outer {
+    padding: 0.55mm;
+    border-radius: 2.6mm;
+    border: 0.4mm solid ${gold};
+    background: rgba(230, 179, 35, 0.14);
+    flex-shrink: 0;
+  }
+  .v-photo-inner {
+    width: 20.5mm;
+    height: 23.5mm;
+    border-radius: 2mm;
+    border: 0.45mm solid #f3d15b;
+    overflow: hidden;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .v-photo-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .v-photo-empty {
+    font-size: 5.5pt;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .v-person-col {
+    min-width: 0;
+    flex: 1;
+  }
+  .v-name {
+    font-size: 11.5pt;
+    font-weight: 800;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    line-height: 1.12;
+    margin: 0;
+  }
+  .v-ribbon {
+    display: inline-block;
+    margin-top: 1.6mm;
+    padding: 0.9mm 3.4mm;
+    border-radius: 1mm;
+    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
+    color: ${navy};
+    font-size: 6.4pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+  }
+  .v-dept {
+    margin-top: 1.5mm;
+    font-size: 6.2pt;
+    font-weight: 600;
+    color: #cbd5e1;
+    letter-spacing: 0.25px;
+  }
+  .v-front-bar {
+    height: 0.8mm;
+    width: 100%;
+    background: linear-gradient(90deg, ${gold} 0%, #f3d15b 55%, transparent 100%);
+    border-radius: 999px;
+  }
+
+  /* Back Side */
+  .v-back-bg {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    z-index: 0;
+  }
+  .v-back-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .v-back-head {
+    background: ${navy};
+    color: #ffffff;
+    padding: 2.6mm 4mm 2.2mm;
+    border-bottom: 0.9mm solid ${gold};
+  }
+  .v-back-company {
+    font-size: 8.2pt;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    line-height: 1.15;
+  }
+  .v-back-tagline {
+    font-size: 5pt;
+    font-style: italic;
+    color: #f3d15b;
+    margin-top: 0.45mm;
+  }
+  .v-back-body {
+    flex: 1;
+    padding: 2.4mm 4mm 1.8mm;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.5mm;
+  }
+  .v-contact-grid {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1.35mm;
+  }
+  .v-contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5mm;
+    font-size: 5.5pt;
+    line-height: 1.25;
+    color: #0f172a;
+  }
+  .v-ico-gold {
+    width: 3.4mm;
+    height: 3.4mm;
+    border-radius: 50%;
+    background: ${navy};
+    color: ${gold};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1mm;
+    border: 0.25mm solid ${gold};
+  }
+  .v-ico-gold svg {
+    width: 1.9mm;
+    height: 1.9mm;
+  }
+  .v-contact-row span {
+    min-width: 0;
+    word-break: break-word;
+    font-weight: 600;
+  }
+  .v-qr-corner {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    flex-shrink: 0;
+  }
+  .v-qr-frame {
+    width: 14.5mm;
+    height: 14.5mm;
+    padding: 0.55mm;
+    border: 0.55mm solid ${gold};
+    border-radius: 1.4mm;
+    background: #ffffff;
+  }
+  .v-qr-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .v-qr-lbl {
+    font-size: 4pt;
+    font-weight: 700;
+    color: ${navy};
+    margin-top: 0.45mm;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+  }
+  .v-back-footer {
+    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
+    color: ${navy};
     text-align: center;
-    padding: 6mm;
+    font-size: 5pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 1.15mm 2mm;
   }`;
 }
 
-function renderVisitingCardSides({ company, employee, overrides = {} }) {
-  const accent = escapeHtml(company.theme?.accentColor || '#d97706');
+function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl = '' }) {
+  const gold = '#E6B323';
   const logoSrc = resolveAssetToDataUri(company.assets?.logoUrl);
+  const photoSrc = resolveAssetToDataUri(employee.photoUrl);
+  const brandShort = (company.name || company.legalName || 'YATHARTH').trim();
+  const fullCompany = (company.legalName || company.name || 'YATHARTH GROUP OF INSTITUTION').trim();
+  const phoneVal = (overrides.mobile || employee.mobile || company.phone || '').trim();
+  const emailVal = (overrides.email || employee.email || company.email || '').trim();
 
   const frontHtml = `
   <div class="vcard">
-    <div class="v-front">
-      <div class="v-stripe"></div>
-      <div class="v-content">
-        <div class="v-top">
-          <div>
-            <h2 class="v-name">${escapeHtml(overrides.fullName || employee.fullName)}</h2>
-            <div class="v-role">${escapeHtml(overrides.designation || employee.designation)} | ${escapeHtml(
-    overrides.department || employee.department
-  )}</div>
+    <div class="v-bleed-guide" aria-hidden="true"></div>
+    <div class="v-front-bg"></div>
+    <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="245,0 360,0 360,215 185,215" fill="rgba(255,255,255,0.03)" />
+      <line x1="230" y1="0" x2="170" y2="215" stroke="${gold}" stroke-width="1.4" stroke-opacity="0.45" />
+      <line x1="238" y1="0" x2="178" y2="215" stroke="${gold}" stroke-width="0.6" stroke-opacity="0.3" />
+      <circle cx="322" cy="42" r="38" fill="none" stroke="${gold}" stroke-width="0.6" stroke-opacity="0.22" />
+    </svg>
+    <div class="vcard-safe">
+      <div class="v-front-inner">
+        <div class="v-front-top">
+          <div class="v-logo-box">
+            ${
+              logoSrc
+                ? `<img src="${logoSrc}" alt="Logo" />`
+                : `<span class="v-logo-fallback">${escapeHtml(company.code || 'HR')}</span>`
+            }
           </div>
-          ${logoSrc ? `<img class="v-logo" src="${logoSrc}" alt="Logo" />` : ''}
+          <div class="v-brand-text">
+            <div class="v-brand-title">${escapeHtml(brandShort)}</div>
+            ${company.tagline ? `<div class="v-brand-sub">${escapeHtml(company.tagline)}</div>` : ''}
+          </div>
         </div>
-        <div class="v-contact">
-          <div><strong>Phone:</strong> ${escapeHtml(overrides.mobile || employee.mobile)}</div>
-          <div><strong>Email:</strong> ${escapeHtml(overrides.email || employee.email)}</div>
-          <div><strong>Company:</strong> ${escapeHtml(company.legalName)}</div>
-          <div><strong>Office:</strong> ${escapeHtml(company.address)}</div>
-          ${company.website ? `<div><strong>Web:</strong> ${escapeHtml(company.website)}</div>` : ''}
+
+        <div class="v-front-main">
+          <div class="v-photo-outer">
+            <div class="v-photo-inner">
+              ${
+                photoSrc
+                  ? `<img src="${photoSrc}" alt="Employee Photo" />`
+                  : `<span class="v-photo-empty">NO PHOTO</span>`
+              }
+            </div>
+          </div>
+          <div class="v-person-col">
+            <h2 class="v-name">${escapeHtml(overrides.fullName || employee.fullName)}</h2>
+            <div class="v-ribbon">${escapeHtml(overrides.designation || employee.designation)}</div>
+            <div class="v-dept">${escapeHtml(overrides.department || employee.department)}</div>
+          </div>
         </div>
+
+        <div class="v-front-bar"></div>
       </div>
     </div>
   </div>`;
 
   const backHtml = `
-  <div class="vcard">
-    <div class="v-back">
-      ${logoSrc ? `<img src="${logoSrc}" style="height:14mm; background:#fff; padding:1.5mm; border-radius:2mm; margin-bottom:3mm;" />` : ''}
-      <div style="font-size:11pt; font-weight:800; letter-spacing:0.6px;">${escapeHtml(company.legalName)}</div>
-      ${company.tagline ? `<div style="font-size:7.5pt; color:${accent}; margin-top:1.5mm;">${escapeHtml(company.tagline)}</div>` : ''}
-      <div style="font-size:7pt; opacity:0.88; margin-top:3mm;">${escapeHtml(company.address)}</div>
-      <div style="font-size:7pt; opacity:0.88; margin-top:1mm;">${escapeHtml(company.phone)} • ${escapeHtml(company.email)}</div>
+  <div class="vcard vcard-back-wrap">
+    <div class="v-bleed-guide" aria-hidden="true"></div>
+    <div class="v-back-bg"></div>
+    <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="270,38 360,38 360,215 225,215" fill="rgba(7,29,58,0.035)" />
+      <line x1="270" y1="38" x2="225" y2="215" stroke="${gold}" stroke-width="1" stroke-opacity="0.45" />
+    </svg>
+    <div class="vcard-safe">
+      <div class="v-back-inner">
+        <div class="v-back-head">
+          <div class="v-back-company">${escapeHtml(fullCompany)}</div>
+          ${company.tagline ? `<div class="v-back-tagline">${escapeHtml(company.tagline)}</div>` : ''}
+        </div>
+
+        <div class="v-back-body">
+          <div class="v-contact-grid">
+            <div class="v-contact-row">
+              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg></span>
+              <span>${escapeHtml(phoneVal || '—')}</span>
+            </div>
+            <div class="v-contact-row">
+              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+              <span>${escapeHtml(emailVal || '—')}</span>
+            </div>
+            ${
+              company.website
+                ? `<div class="v-contact-row">
+                     <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96z"/></svg></span>
+                     <span>${escapeHtml(company.website)}</span>
+                   </div>`
+                : ''
+            }
+            <div class="v-contact-row">
+              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+              <span>${escapeHtml(company.address || '—')}</span>
+            </div>
+          </div>
+
+          ${
+            qrDataUrl
+              ? `<div class="v-qr-corner">
+                   <div class="v-qr-frame"><img src="${qrDataUrl}" alt="Verification QR" /></div>
+                   <div class="v-qr-lbl">Verify Status</div>
+                 </div>`
+              : ''
+          }
+        </div>
+
+        <div class="v-back-footer">INTEGRITY &nbsp;•&nbsp; EXCELLENCE &nbsp;•&nbsp; GROWTH</div>
+      </div>
     </div>
   </div>`;
 
@@ -1477,18 +1812,21 @@ function renderVisitingCardSides({ company, employee, overrides = {} }) {
 }
 
 function buildVisitingCardHtml(params) {
-  const primary = escapeHtml(params.company.theme?.primaryColor || '#0f2d52');
-  const accent = escapeHtml(params.company.theme?.accentColor || '#d97706');
+  const primary = escapeHtml(params.company.theme?.primaryColor || '#071D3A');
+  const accent = escapeHtml(params.company.theme?.accentColor || '#E6B323');
   const { frontHtml, backHtml } = renderVisitingCardSides(params);
+  const side = params.side || 'both';
+  const bodyHtml =
+    side === 'front' ? frontHtml : side === 'back' ? backHtml : `${frontHtml}${backHtml}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <style>
-  @page { size: 90mm 54mm; margin: 0; }
+  @page { size: 94.9mm 56.8mm; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
+  body { margin: 0; font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
   @media screen {
     body {
       padding: 18px;
@@ -1505,7 +1843,7 @@ function buildVisitingCardHtml(params) {
   ${getVisitingCardCss({ primary, accent })}
 </style>
 </head>
-<body>${frontHtml}${backHtml}${getAssetCleanupScript()}</body>
+<body>${bodyHtml}${getAssetCleanupScript()}</body>
 </html>`;
 }
 
@@ -1519,8 +1857,8 @@ export async function renderMultiCardSheetHtml({ company, cardType, items, templ
 
   const renderedSides = [];
   for (const item of items) {
+    const qrDataUrl = await generateQrDataUrl(item.verificationUrl || 'PREVIEW-UNISSUED', company.qrSettings);
     if (isId) {
-      const qrDataUrl = await generateQrDataUrl(item.verificationUrl || 'PREVIEW-UNISSUED', company.qrSettings);
       renderedSides.push(
         renderIdCardSides({
           company,
@@ -1531,7 +1869,7 @@ export async function renderMultiCardSheetHtml({ company, cardType, items, templ
         })
       );
     } else {
-      renderedSides.push(renderVisitingCardSides({ company, employee: item.employee }));
+      renderedSides.push(renderVisitingCardSides({ company, employee: item.employee, qrDataUrl }));
     }
   }
 
@@ -1625,7 +1963,8 @@ export async function renderDocumentHtml({
   }
 
   if (documentType === 'visiting_card') {
-    const html = buildVisitingCardHtml({ company, employee, overrides });
+    const qrDataUrl = await generateQrDataUrl(verificationUrl || 'PREVIEW-UNISSUED', company.qrSettings);
+    const html = buildVisitingCardHtml({ company, employee, overrides, qrDataUrl, side });
     return { html, pageFormat: 'VISITING_CARD' };
   }
 

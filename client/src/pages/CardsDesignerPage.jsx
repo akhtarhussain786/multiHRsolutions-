@@ -205,7 +205,7 @@ export default function CardsDesignerPage() {
             <label>Card Format</label>
             <select className="select" value={cardType} onChange={(e) => setCardType(e.target.value)}>
               <option value="employee_id_card">Employee ID Card (54mm × 85.6mm Vertical + QR)</option>
-              <option value="visiting_card">Business Visiting Card (90mm × 54mm)</option>
+              <option value="visiting_card">Business Visiting Card (3.5&quot; × 2&quot; Landscape + 3mm Bleed + QR)</option>
             </select>
           </div>
 
@@ -253,30 +253,28 @@ export default function CardsDesignerPage() {
                 </select>
               </div>
 
-              {cardType === 'employee_id_card' && (
-                <div className="field">
-                  <label>Preview Side</label>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {[
-                      { id: 'both', label: 'Both Sides' },
-                      { id: 'front', label: 'Front Side' },
-                      { id: 'back', label: 'Back Side' },
-                    ].map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className={`btn btn-sm ${previewSide === s.id ? 'btn-primary' : 'btn-outline'}`}
-                        onClick={() => {
-                          setPreviewSide(s.id);
-                          if (previewHtml) handlePreview(s.id);
-                        }}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
+              <div className="field">
+                <label>Preview Side</label>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {[
+                    { id: 'both', label: 'Both Sides' },
+                    { id: 'front', label: 'Front Side' },
+                    { id: 'back', label: 'Back Side' },
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`btn btn-sm ${previewSide === s.id ? 'btn-primary' : 'btn-outline'}`}
+                      onClick={() => {
+                        setPreviewSide(s.id);
+                        if (previewHtml) handlePreview(s.id);
+                      }}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
                 <button type="button" className="btn btn-outline" onClick={() => handlePreview()}>
@@ -301,32 +299,50 @@ export default function CardsDesignerPage() {
                     >
                       <Download size={15} /> Download Both Sides
                     </button>
-                    {cardType === 'employee_id_card' && (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() =>
-                            downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=front&logDownload=true`, {
-                              filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT.pdf`,
-                            })
-                          }
-                        >
-                          <Download size={14} /> Front PDF
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() =>
-                            downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=back&logDownload=true`, {
-                              filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK.pdf`,
-                            })
-                          }
-                        >
-                          <Download size={14} /> Back PDF
-                        </button>
-                      </>
-                    )}
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=front&logDownload=true`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT.pdf`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Front PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=back&logDownload=true`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK.pdf`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Back PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/png?side=front`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT-300DPI.png`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Front PNG (300 DPI)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/png?side=back`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-300DPI.png`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Back PNG (300 DPI)
+                    </button>
                   </>
                 )}
               </div>

@@ -80,14 +80,44 @@ export async function generatePdfBufferFromHtml(html, pageFormat = 'A4') {
       pdfOptions.height = '85.6mm';
       pdfOptions.margin = { top: 0, right: 0, bottom: 0, left: 0 };
     } else if (pageFormat === 'VISITING_CARD') {
-      pdfOptions.width = '90mm';
-      pdfOptions.height = '54mm';
+      pdfOptions.width = '94.9mm';
+      pdfOptions.height = '56.8mm';
       pdfOptions.margin = { top: 0, right: 0, bottom: 0, left: 0 };
     } else {
       pdfOptions.format = 'A4';
     }
 
     const uint8 = await page.pdf(pdfOptions);
+    return Buffer.from(uint8);
+  } finally {
+    await page.close();
+  }
+}
+
+/**
+ * Generates a high-resolution 300 DPI PNG buffer of a single card side (.vcard or .card-sheet).
+ */
+export async function generatePngBufferFromHtml(html, selector = '.vcard') {
+  const browser = await getBrowser();
+  const page = await browser.newPage();
+  try {
+    // 300 DPI / 96 CSS DPI = 3.125 scale factor
+    await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: 3.125 });
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    await page.evaluate(async () => {
+      if (window.__assetsCleanReady) {
+        await Promise.race([
+          window.__assetsCleanReady,
+          new Promise((resolve) => setTimeout(resolve, 2000)),
+        ]);
+      }
+    });
+
+    const target = await page.$(selector);
+    if (!target) {
+      throw new Error(`Card element "${selector}" not found for PNG export.`);
+    }
+    const uint8 = await target.screenshot({ type: 'png', omitBackground: false });
     return Buffer.from(uint8);
   } finally {
     await page.close();
