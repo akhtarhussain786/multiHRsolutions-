@@ -116,7 +116,7 @@ async function resolveGenerationInputs({ companyId, documentType, jobProfileId, 
 
 router.post('/preview', requireAuth, requireCompanyAccess((req) => req.body.companyId), async (req, res, next) => {
   try {
-    const { companyId, documentType, jobProfileId, templateId, employeeId, overrides = {}, salaryInput = {} } =
+    const { companyId, documentType, jobProfileId, templateId, employeeId, overrides = {}, salaryInput = {}, side = 'both' } =
       req.body;
 
     const { company, employee, jobProfile, template } = await resolveGenerationInputs({
@@ -155,6 +155,7 @@ router.post('/preview', requireAuth, requireCompanyAccess((req) => req.body.comp
       overrides,
       salarySlip,
       verificationUrl,
+      side,
     });
 
     res.json({
@@ -268,6 +269,7 @@ router.post('/issue', requireAuth, requireCompanyAccess((req) => req.body.compan
       overrides,
       salarySlip,
       verificationUrl,
+      side,
     });
 
     ensurePdfDir();
@@ -489,7 +491,27 @@ router.get('/:id/pdf', requireAuth, async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied.' });
     }
 
-    const pdfBuffer = await loadOrRegeneratePdf(doc);
+    const side = ['front', 'back'].includes(String(req.query.side)) ? String(req.query.side) : 'both';
+    let pdfBuffer;
+    if (side !== 'both' && doc.documentType === 'employee_id_card') {
+      const [companyDoc, employeeDoc] = await Promise.all([
+        Company.findById(doc.companyId).lean(),
+        Employee.findById(doc.employeeObjectId).lean(),
+      ]);
+      const { html, pageFormat } = await renderDocumentHtml({
+        company: companyDoc || doc.snapshot?.company,
+        documentType: doc.documentType,
+        documentNumber: doc.documentNumber,
+        issueDate: doc.issueDate,
+        employee: employeeDoc || doc.snapshot?.employee,
+        overrides: doc.snapshot?.overrides || {},
+        verificationUrl: doc.snapshot?.verificationUrl || '',
+        side,
+      });
+      pdfBuffer = await generatePdfBufferFromHtml(html, pageFormat);
+    } else {
+      pdfBuffer = await loadOrRegeneratePdf(doc);
+    }
     if (req.query.logDownload === 'true') {
       doc.deliveryLogs.push({
         channel: 'download',
@@ -529,7 +551,27 @@ router.post('/:id/email', requireAuth, async (req, res, next) => {
       return res.status(400).json({ error: 'Recipient email address is required.' });
     }
 
-    const pdfBuffer = await loadOrRegeneratePdf(doc);
+    const side = ['front', 'back'].includes(String(req.query.side)) ? String(req.query.side) : 'both';
+    let pdfBuffer;
+    if (side !== 'both' && doc.documentType === 'employee_id_card') {
+      const [companyDoc, employeeDoc] = await Promise.all([
+        Company.findById(doc.companyId).lean(),
+        Employee.findById(doc.employeeObjectId).lean(),
+      ]);
+      const { html, pageFormat } = await renderDocumentHtml({
+        company: companyDoc || doc.snapshot?.company,
+        documentType: doc.documentType,
+        documentNumber: doc.documentNumber,
+        issueDate: doc.issueDate,
+        employee: employeeDoc || doc.snapshot?.employee,
+        overrides: doc.snapshot?.overrides || {},
+        verificationUrl: doc.snapshot?.verificationUrl || '',
+        side,
+      });
+      pdfBuffer = await generatePdfBufferFromHtml(html, pageFormat);
+    } else {
+      pdfBuffer = await loadOrRegeneratePdf(doc);
+    }
     const result = await sendDocumentEmail({
       company,
       document: doc,

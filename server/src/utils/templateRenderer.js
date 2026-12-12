@@ -552,7 +552,9 @@ function buildLetterheadShell({ company, title, documentNumber, issueDate, bodyH
 </html>`;
 }
 
-function getIdCardCss({ primary, accent }) {
+function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
+  const navy = primary || '#071D3A';
+  const teal = accent || '#159B91';
   return `
   .card-sheet {
     width: 54mm;
@@ -563,6 +565,19 @@ function getIdCardCss({ primary, accent }) {
     background: #ffffff;
     display: flex;
     flex-direction: column;
+    font-family: 'Inter', 'Poppins', 'Segoe UI', Arial, sans-serif;
+  }
+  .lanyard-slot {
+    position: absolute;
+    top: 1.4mm;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 9mm;
+    height: 1.8mm;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 0.2mm solid rgba(7, 29, 58, 0.25);
+    z-index: 4;
   }
   .wave-svg {
     position: absolute;
@@ -571,15 +586,15 @@ function getIdCardCss({ primary, accent }) {
     pointer-events: none;
     z-index: 1;
   }
-  .front-wave-top { top: 0; height: 22mm; }
-  .front-wave-bottom { bottom: 0; height: 15.5mm; }
+  .front-wave-top { top: 0; height: 17.5mm; }
+  .front-wave-bottom { bottom: 0; height: 11.5mm; }
   .front-top-brand {
     position: relative;
     z-index: 2;
     display: flex;
     align-items: center;
     gap: 1.8mm;
-    padding: 2.3mm 3.2mm 0;
+    padding: 3.8mm 3.2mm 0;
     color: #ffffff;
     min-height: 11.5mm;
   }
@@ -596,11 +611,11 @@ function getIdCardCss({ primary, accent }) {
     justify-content: center;
     font-size: 6pt;
     font-weight: 800;
-    color: ${primary};
+    color: ${navy};
   }
   .brand-divider {
     width: 0.28mm;
-    height: 7.2mm;
+    height: 7mm;
     background: rgba(255, 255, 255, 0.72);
     flex-shrink: 0;
   }
@@ -609,7 +624,7 @@ function getIdCardCss({ primary, accent }) {
     flex: 1;
   }
   .front-company {
-    font-size: 6pt;
+    font-size: 6.1pt;
     font-weight: 800;
     line-height: 1.12;
   }
@@ -620,20 +635,59 @@ function getIdCardCss({ primary, accent }) {
     line-height: 1.15;
     margin-top: 0.35mm;
   }
-  .photo-ring {
+  .id-title-row {
     position: relative;
-    z-index: 3;
-    width: 21mm;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4mm;
+    margin: 2.1mm 3.2mm 0;
+  }
+  .id-title-line {
+    flex: 1;
+    height: 0.3mm;
+    background: ${gold};
+  }
+  .id-title-badge {
+    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
+    color: ${navy};
+    font-size: 5pt;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    padding: 0.75mm 3mm;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .photo-stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1.6mm;
+  }
+  .photo-watermark {
+    position: absolute;
+    right: 3.5mm;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11mm;
+    height: 11mm;
+    object-fit: contain;
+    opacity: 0.1;
+    pointer-events: none;
+  }
+  .photo-frame {
+    width: 19.5mm;
     height: 21mm;
-    margin: 0.9mm auto 0;
-    border-radius: 50%;
-    border: 0.85mm solid ${accent};
+    border-radius: 2.4mm;
+    border: 0.65mm solid ${gold};
     background: #ffffff;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0.8mm 2.2mm rgba(15, 23, 42, 0.16);
     flex-shrink: 0;
   }
   .emp-photo {
@@ -647,74 +701,77 @@ function getIdCardCss({ primary, accent }) {
     color: #64748b;
     background: #f8fafc;
   }
-  .role-pill {
-    position: relative;
-    z-index: 2;
-    margin: 2mm auto 0;
-    background: ${primary};
-    color: #ffffff;
-    font-size: 6.2pt;
-    font-weight: 800;
-    letter-spacing: 0.35px;
-    text-transform: uppercase;
-    padding: 0.95mm 4.2mm;
-    border-radius: 999px;
-    max-width: 47mm;
-    text-align: center;
-    line-height: 1.15;
-  }
   .emp-name-big {
     position: relative;
     z-index: 2;
     text-align: center;
-    font-size: 8.5pt;
+    font-size: 8.6pt;
     font-weight: 800;
-    color: ${primary};
+    color: ${navy};
     text-transform: uppercase;
     letter-spacing: 0.25px;
-    margin-top: 1.2mm;
+    margin-top: 1.4mm;
     padding: 0 3mm;
+    line-height: 1.12;
+  }
+  .role-pill {
+    position: relative;
+    z-index: 2;
+    margin: 0.9mm auto 0;
+    background: ${navy};
+    color: #ffffff;
+    font-size: 5.7pt;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    padding: 0.75mm 3.8mm;
+    border-radius: 999px;
+    max-width: 46mm;
+    text-align: center;
     line-height: 1.15;
   }
   .name-accent-line {
-    width: 34mm;
-    height: 0.32mm;
-    background: ${accent};
-    margin: 0.9mm auto 1.9mm;
-    opacity: 0.85;
+    width: 44mm;
+    height: 0.28mm;
+    background: ${gold};
+    margin: 1.2mm auto 1.3mm;
   }
   .front-info-list {
     position: relative;
     z-index: 2;
-    padding: 0 3.8mm;
+    padding: 0 3.6mm;
     display: grid;
-    gap: 1.3mm;
+    gap: 1.05mm;
   }
   .front-info-row {
     display: flex;
     align-items: center;
-    gap: 1.3mm;
-    font-size: 5.15pt;
-    line-height: 1.2;
+    gap: 1.2mm;
+    font-size: 4.85pt;
+    line-height: 1.18;
     color: #0f172a;
   }
   .info-ico {
-    width: 3.3mm;
-    height: 3.3mm;
+    width: 3.1mm;
+    height: 3.1mm;
     border-radius: 50%;
-    background: ${primary};
+    background: ${navy};
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
+  .info-ico.blood {
+    background: ${navy};
+    color: #ef4444;
+  }
   .info-ico svg {
-    width: 1.9mm;
-    height: 1.9mm;
+    width: 1.8mm;
+    height: 1.8mm;
   }
   .info-lbl {
-    width: 13.5mm;
+    width: 14mm;
     font-weight: 700;
     color: #1e293b;
     flex-shrink: 0;
@@ -732,34 +789,50 @@ function getIdCardCss({ primary, accent }) {
     flex: 1;
     word-break: break-word;
   }
-  .front-brand-bottom {
+  .info-val.blood-val {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+  .emp-sign-block {
     position: relative;
     z-index: 2;
     margin-top: auto;
-    height: 13.8mm;
+    margin-bottom: 0.6mm;
+    padding-right: 4.2mm;
     display: flex;
-    align-items: center;
-    gap: 1.8mm;
-    padding: 3.3mm 3.2mm 1.2mm;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .emp-sign-img {
+    max-height: 4.2mm;
+    max-width: 16mm;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    margin-bottom: 0.3mm;
+  }
+  .emp-sign-line {
+    width: 17mm;
+    border-top: 0.22mm solid #334155;
+    padding-top: 0.35mm;
+    text-align: center;
+    font-size: 4pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .front-footer-text {
+    position: relative;
+    z-index: 2;
+    text-align: center;
     color: #ffffff;
-  }
-  .front-brand-bottom .brand-badge {
-    width: 6.6mm;
-    height: 6.6mm;
-  }
-  .front-brand-bottom .brand-divider {
-    height: 6.4mm;
-  }
-  .front-brand-bottom .front-company {
-    font-size: 5.4pt;
-  }
-  .front-brand-bottom .front-tagline {
-    font-size: 3.7pt;
+    font-size: 4.4pt;
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    padding: 2.2mm 2mm 1.5mm;
   }
 
   /* Back Side */
-  .back-wave-top { top: 0; height: 17.5mm; }
-  .back-wave-bottom { bottom: 0; height: 7.5mm; }
+  .back-wave-top { top: 0; height: 17mm; }
+  .back-wave-bottom { bottom: 0; height: 12.5mm; }
   .back-inner {
     position: relative;
     z-index: 2;
@@ -767,15 +840,14 @@ function getIdCardCss({ primary, accent }) {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 1.8mm 3.2mm 0.9mm;
+    padding: 3.4mm 3.2mm 1.1mm;
   }
   .back-top-brand {
     display: flex;
     align-items: center;
     gap: 1.8mm;
     color: #ffffff;
-    min-height: 10mm;
-    padding-top: 0.1mm;
+    min-height: 9.8mm;
   }
   .back-top-brand .brand-badge {
     width: 6.6mm;
@@ -784,42 +856,110 @@ function getIdCardCss({ primary, accent }) {
   .back-top-brand .brand-divider {
     height: 6.4mm;
   }
-  .terms-section {
+  .back-title-wrap {
     text-align: center;
-    margin-top: 0.4mm;
+    margin-top: 1.2mm;
+  }
+  .verify-pill {
+    display: inline-block;
+    background: ${navy};
+    color: #ffffff;
+    font-size: 5pt;
+    font-weight: 800;
+    padding: 0.65mm 4mm;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .qr-split-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4mm;
+    margin-top: 1.2mm;
+    padding: 0 1mm;
+  }
+  .qr-box {
+    width: 17mm;
+    height: 17mm;
+    border: 0.65mm solid ${gold};
+    border-radius: 1.8mm;
+    padding: 0.6mm;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+  .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .qr-split-divider {
+    width: 0.25mm;
+    height: 14mm;
+    background: ${navy};
+    opacity: 0.35;
+  }
+  .qr-scan-note {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.8mm;
+    max-width: 21mm;
+  }
+  .qr-scan-badge {
+    width: 4.5mm;
+    height: 4.5mm;
+    border: 0.35mm solid ${gold};
+    border-radius: 0.9mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: ${teal};
+  }
+  .qr-scan-badge svg { width: 2.8mm; height: 2.8mm; }
+  .qr-scan-text {
+    font-size: 4.4pt;
+    font-weight: 700;
+    color: ${navy};
+    line-height: 1.22;
+  }
+  .back-gold-rule {
+    height: 0.28mm;
+    background: ${gold};
+    margin: 0.8mm 0;
+  }
+  .terms-section {
+    text-align: left;
   }
   .section-pill {
-    display: inline-block;
-    background: ${primary};
+    display: inline-flex;
+    align-items: center;
+    gap: 1mm;
+    background: ${navy};
     color: #ffffff;
-    font-size: 5.3pt;
+    font-size: 4.7pt;
     font-weight: 800;
-    padding: 0.6mm 3.8mm;
+    padding: 0.5mm 3mm;
     border-radius: 999px;
     letter-spacing: 0.2px;
   }
+  .section-pill svg { width: 2.2mm; height: 2.2mm; }
   .tc-list {
-    margin-top: 0.9mm;
+    margin-top: 0.8mm;
     display: grid;
-    gap: 0.6mm;
-    text-align: left;
-    padding: 0 0.8mm;
+    gap: 0.5mm;
   }
   .tc-item {
     display: flex;
     align-items: flex-start;
-    gap: 1.2mm;
-    font-size: 4.45pt;
-    line-height: 1.22;
+    gap: 1.1mm;
+    font-size: 4.15pt;
+    line-height: 1.2;
     color: #1e293b;
   }
   .tc-num {
-    width: 2.7mm;
-    height: 2.7mm;
+    width: 2.5mm;
+    height: 2.5mm;
     border-radius: 50%;
-    background: ${primary};
+    background: ${navy};
     color: #ffffff;
-    font-size: 3.9pt;
+    font-size: 3.6pt;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -827,198 +967,186 @@ function getIdCardCss({ primary, accent }) {
     flex-shrink: 0;
     margin-top: 0.1mm;
   }
-  .qr-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 0.3mm;
-  }
-  .qr-box {
-    width: 15.5mm;
-    height: 15.5mm;
-    border: 0.6mm solid ${accent};
-    border-radius: 1.6mm;
-    padding: 0.55mm;
-    background: #ffffff;
-    text-align: center;
-  }
-  .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .verify-pill {
-    background: ${primary};
-    color: #ffffff;
-    font-size: 4.8pt;
-    font-weight: 800;
-    padding: 0.5mm 3.2mm;
-    border-radius: 999px;
-    margin-top: 0.55mm;
-  }
-  .back-cyan-rule {
-    height: 0.28mm;
-    background: ${accent};
-    opacity: 0.75;
-    margin: 0.45mm 0;
-  }
   .back-mid-split {
     display: flex;
-    align-items: stretch;
-    gap: 1.8mm;
+    align-items: flex-start;
+    gap: 1.6mm;
   }
-  .back-contact-list {
+  .back-office-col {
     flex: 1;
     min-width: 0;
-    border-right: 0.25mm solid ${primary};
-    padding-right: 1.6mm;
-    display: grid;
-    gap: 0.6mm;
-    font-size: 4.35pt;
+    border-right: 0.22mm solid #cbd5e1;
+    padding-right: 1.4mm;
+    font-size: 4pt;
     line-height: 1.22;
+    color: #0f172a;
+  }
+  .office-title {
+    display: flex;
+    align-items: center;
+    gap: 0.8mm;
+    font-size: 4.2pt;
+    font-weight: 800;
+    color: ${navy};
+    margin-bottom: 0.35mm;
+  }
+  .office-title svg { width: 2.2mm; height: 2.2mm; flex-shrink: 0; }
+  .back-contact-col {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.55mm;
+    font-size: 4pt;
+    line-height: 1.2;
     color: #0f172a;
   }
   .back-contact-item {
     display: flex;
-    align-items: flex-start;
-    gap: 1mm;
+    align-items: center;
+    gap: 0.9mm;
   }
   .back-contact-item svg {
-    width: 2.2mm;
-    height: 2.2mm;
+    width: 2.1mm;
+    height: 2.1mm;
     flex-shrink: 0;
-    margin-top: 0.12mm;
-    color: ${primary};
+    color: ${navy};
   }
   .back-contact-item span {
     min-width: 0;
     word-break: break-word;
   }
-  .back-sign-seal-box {
-    width: 19mm;
-    flex-shrink: 0;
+  .emergency-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #b91c1c;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 0.55mm 2.2mm;
+    font-size: 4.3pt;
+    font-weight: 800;
+    margin: 0.7mm 0 1mm;
+  }
+  .emergency-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+  }
+  .emergency-bar-left svg { width: 2.2mm; height: 2.2mm; }
+  .emergency-bar-num {
+    background: #ffffff;
+    color: #b91c1c;
+    padding: 0.2mm 1.8mm;
+    border-radius: 999px;
+    font-size: 4.3pt;
+    font-weight: 800;
+  }
+  .back-footer-meta {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2mm;
+    color: #ffffff;
+    padding-top: 1.2mm;
+    padding-bottom: 0.2mm;
+  }
+  .meta-date-col {
+    font-size: 3.7pt;
+    line-height: 1.22;
+    border-right: 0.2mm solid ${gold};
+    padding-right: 1.4mm;
+  }
+  .meta-date-lbl { color: #cbd5e1; }
+  .meta-date-val { font-weight: 700; color: #ffffff; }
+  .back-sign-box {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
     text-align: center;
+    min-width: 15mm;
   }
   .sign-seal-stage {
     position: relative;
-    width: 18.5mm;
-    height: 11mm;
+    width: 14mm;
+    height: 5.5mm;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-bottom: 0.2mm;
   }
   .id-stamp-img {
-    position: relative;
-    z-index: 1;
-    max-height: 10.5mm;
-    max-width: 18mm;
-    width: auto;
-    height: auto;
+    max-height: 5.5mm;
+    max-width: 14mm;
     object-fit: contain;
-    display: block;
-    mix-blend-mode: multiply;
-    opacity: 0.82;
+    opacity: 0.78;
+    filter: brightness(0) invert(1);
   }
   .id-sign-img {
-    position: relative;
-    z-index: 2;
-    max-height: 6.8mm;
-    max-width: 18mm;
-    width: auto;
-    height: auto;
+    max-height: 4.5mm;
+    max-width: 14mm;
     object-fit: contain;
-    display: block;
-    mix-blend-mode: multiply;
+    filter: brightness(0) invert(1);
   }
   .sign-seal-stage.has-both .id-sign-img {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    max-height: 6.5mm;
-    max-width: 18mm;
   }
   .back-sign-label {
-    border-top: 0.2mm solid #334155;
-    padding-top: 0.4mm;
-    margin-top: 0.35mm;
+    border-top: 0.2mm solid ${gold};
+    padding-top: 0.3mm;
     width: 100%;
-    font-size: 4pt;
+    font-size: 3.6pt;
     font-weight: 700;
-    color: #0f172a;
+    color: #ffffff;
     line-height: 1.15;
   }
   .back-sign-dept {
-    font-size: 3.7pt;
-    font-weight: 600;
-    color: #334155;
-  }
-  .emergency-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.4mm;
-    margin-top: 0.4mm;
-    margin-bottom: 1.8mm;
-  }
-  .emergency-ico {
-    width: 3.3mm;
-    height: 3.3mm;
-    color: #dc2626;
-    flex-shrink: 0;
-  }
-  .emergency-lbl {
-    font-size: 4.4pt;
-    font-weight: 800;
-    color: #dc2626;
-    line-height: 1.1;
-  }
-  .emergency-num {
-    font-size: 4.9pt;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.15;
-  }
-  .back-valid-bar {
-    text-align: center;
-    color: #ffffff;
-    font-size: 4.9pt;
-    font-weight: 700;
-    padding-top: 1.2mm;
-    padding-bottom: 0.3mm;
-    letter-spacing: 0.2px;
+    font-size: 3.4pt;
+    color: #e2e8f0;
   }`;
 }
 
-function renderIdCardSides({ company, employee, overrides = {}, template, qrDataUrl }) {
-  const primary = escapeHtml(company.theme?.primaryColor || '#071d49');
-  const accent = escapeHtml(company.theme?.accentColor || '#00b4e6');
+function renderIdCardSides({ company, employee, overrides = {}, template, qrDataUrl, issueDate = new Date() }) {
+  const primary = escapeHtml(company.theme?.primaryColor || '#071D3A');
+  const accent = escapeHtml(company.theme?.accentColor || '#159B91');
+  const gold = '#E6B323';
   const logoSrc = resolveAssetToDataUri(company.assets?.logoUrl);
   const photoSrc = resolveAssetToDataUri(employee.photoUrl);
+  const empSignSrc = resolveAssetToDataUri(employee.signatureUrl);
   const signSrc = resolveAssetToDataUri(company.assets?.signatureUrl);
   const stampSrc = resolveAssetToDataUri(company.assets?.stampUrl);
-  const validity = overrides.idExpiryDate || employee.idExpiryDate;
+  const issueDt = issueDate ? new Date(issueDate) : new Date();
+  const defaultMonths = company.securityPreferences?.defaultIdValidityMonths || 12;
+  const validity =
+    overrides.idExpiryDate ||
+    employee.idExpiryDate ||
+    new Date(issueDt.getTime() + defaultMonths * 30 * 24 * 60 * 60 * 1000);
+  const workLoc = (overrides.workLocation || employee.workLocation || '').trim();
+  const bloodGrp = (overrides.bloodGroup || employee.bloodGroup || '').trim();
+  const emergencyNum = (overrides.emergencyContact || employee.emergencyContact || company.phone || '').trim();
+
   const customInstructions = (template?.cardLayout?.backInstructions || '').trim();
   const termsPoints = customInstructions
     ? customInstructions
         .split(/\r?\n|(?<=\.)\s+/)
         .map((s) => interpolatePlaceholders(s.trim(), { company, employee }))
         .filter(Boolean)
-        .slice(0, 3)
+        .slice(0, 4)
     : [
-        `This card is the property of ${escapeHtml(company.legalName).replace(/\.+$/, '')}.`,
-        'It must be returned if found or on leaving the company.',
-        'Misuse of this card is a punishable offence.',
+        'This card is non-transferable.',
+        `This card remains the property of ${escapeHtml(company.legalName || company.name).replace(/\.+$/, '')}.`,
+        'Return this card to the HR Department upon exit from service.',
+        'If found, please contact the HR Department immediately.',
       ];
-  while (termsPoints.length < 3 && !customInstructions) {
-    termsPoints.push('Scan the QR code to verify current employment status online.');
-  }
 
   const frontHtml = `
-  <div class="card-sheet">
-    <svg class="wave-svg front-wave-top" viewBox="0 0 216 88" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,78 C46,72 64,46 108,46 C152,46 170,72 216,78 L216,86 C168,80 150,56 108,56 C66,56 48,80 0,86 Z" fill="${accent}" />
-      <path d="M0,0 L216,0 L216,74 C170,66 150,42 108,42 C66,42 46,66 0,74 Z" fill="${primary}" />
+  <div class="card-sheet card-front">
+    <div class="lanyard-slot" aria-hidden="true"></div>
+    <svg class="wave-svg front-wave-top" viewBox="0 0 216 70" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L216,0 L216,52 Q128,70 0,60 Z" fill="${gold}" />
+      <path d="M0,0 L216,0 L216,46 Q126,64 0,54 Z" fill="${primary}" />
     </svg>
 
     <div class="front-top-brand">
@@ -1029,60 +1157,88 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
       }
       <div class="brand-divider"></div>
       <div class="brand-text-wrap">
-        <div class="front-company">${escapeHtml(company.legalName)}</div>
+        <div class="front-company">${escapeHtml(company.legalName || company.name)}</div>
         ${company.tagline ? `<div class="front-tagline">${escapeHtml(company.tagline)}</div>` : ''}
       </div>
     </div>
 
-    <div class="photo-ring">
-      ${
-        photoSrc
-          ? `<img class="emp-photo" src="${photoSrc}" alt="Employee Photo" />`
-          : `<div class="emp-photo">NO PHOTO</div>`
-      }
+    <div class="id-title-row">
+      <span class="id-title-line"></span>
+      <span class="id-title-badge">EMPLOYEE IDENTITY CARD</span>
+      <span class="id-title-line"></span>
     </div>
 
-    <div class="role-pill">${escapeHtml(overrides.designation || employee.designation)}</div>
+    <div class="photo-stage">
+      ${logoSrc ? `<img class="photo-watermark" src="${logoSrc}" alt="" aria-hidden="true" />` : ''}
+      <div class="photo-frame">
+        ${
+          photoSrc
+            ? `<img class="emp-photo" src="${photoSrc}" alt="Employee Photo" />`
+            : `<div class="emp-photo">NO PHOTO</div>`
+        }
+      </div>
+    </div>
+
     <div class="emp-name-big">${escapeHtml(overrides.fullName || employee.fullName)}</div>
+    <div class="role-pill">${escapeHtml(overrides.designation || employee.designation)}</div>
     <div class="name-accent-line"></div>
 
     <div class="front-info-list">
       <div class="front-info-row">
-        <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10-2h4v2h-4V4z"/></svg></span>
-        <span class="info-lbl">Department</span>
+        <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-9 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 8H7v-1c0-1.33 2.67-2 4-2s4 .67 4 2v1zm4-3h-3v-1.5h3V12zm0-3h-3V7.5h3V9z"/></svg></span>
+        <span class="info-lbl">Employee ID</span>
         <span class="info-colon">:</span>
-        <span class="info-val">${escapeHtml(overrides.department || employee.department)}</span>
+        <span class="info-val">${escapeHtml(employee.employeeId || '—')}</span>
       </div>
       <div class="front-info-row">
-        <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9 8c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm5 8H4v-1c0-1.66 3.33-2.5 5-2.5s5 .84 5 2.5v1zm6-3h-5v-2h5v2zm0-4h-5V7h5v2z"/></svg></span>
-        <span class="info-lbl">ID Number</span>
+        <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm-8 3l8 4 8-4-2-1-6 3-6-3-2 1zm0 4l8 4 8-4-2-1-6 3-6-3-2 1z"/></svg></span>
+        <span class="info-lbl">Department</span>
         <span class="info-colon">:</span>
-        <span class="info-val">${escapeHtml(employee.employeeId)}</span>
+        <span class="info-val">${escapeHtml(overrides.department || employee.department || '—')}</span>
       </div>
       <div class="front-info-row">
         <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg></span>
-        <span class="info-lbl">Working Since</span>
+        <span class="info-lbl">Date of Joining</span>
         <span class="info-colon">:</span>
-        <span class="info-val">${escapeHtml(formatDate(employee.joiningDate))}</span>
+        <span class="info-val">${escapeHtml(employee.joiningDate ? formatDate(employee.joiningDate) : '—')}</span>
+      </div>
+      <div class="front-info-row">
+        <span class="info-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+        <span class="info-lbl">Work Location</span>
+        <span class="info-colon">:</span>
+        <span class="info-val">${escapeHtml(workLoc || '—')}</span>
+      </div>
+      <div class="front-info-row">
+        <span class="info-ico blood"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+        <span class="info-lbl">Blood Group</span>
+        <span class="info-colon">:</span>
+        <span class="info-val ${bloodGrp ? 'blood-val' : ''}">${escapeHtml(bloodGrp || '—')}</span>
       </div>
     </div>
 
-    <svg class="wave-svg front-wave-bottom" viewBox="0 0 216 62" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,62 L0,24 Q108,-6 216,24 L216,62 Z" fill="${accent}" />
-      <path d="M0,62 L0,29 Q108,0 216,29 L216,62 Z" fill="${primary}" />
+    <div class="emp-sign-block">
+      ${empSignSrc ? `<img class="emp-sign-img" src="${empSignSrc}" alt="Employee Signature" />` : ''}
+      <div class="emp-sign-line">Employee Signature</div>
+    </div>
+
+    <svg class="wave-svg front-wave-bottom" viewBox="0 0 216 46" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,46 L0,16 Q96,0 216,18 L216,46 Z" fill="${gold}" />
+      <path d="M0,46 L0,22 Q98,6 216,24 L216,46 Z" fill="${primary}" />
     </svg>
+    <div class="front-footer-text">INTEGRITY &nbsp;|&nbsp; EXCELLENCE &nbsp;|&nbsp; GROWTH</div>
   </div>`;
 
   const backHtml = `
-  <div class="card-sheet">
-    <svg class="wave-svg back-wave-top" viewBox="0 0 216 70" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,0 L216,0 L216,38 C176,42 126,64 0,68 Z" fill="${accent}" />
-      <path d="M0,0 L216,0 L216,32 C174,36 124,57 0,61 Z" fill="${primary}" />
+  <div class="card-sheet card-back">
+    <div class="lanyard-slot" aria-hidden="true"></div>
+    <svg class="wave-svg back-wave-top" viewBox="0 0 216 68" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L216,0 L216,50 Q126,68 0,58 Z" fill="${gold}" />
+      <path d="M0,0 L216,0 L216,44 Q124,62 0,52 Z" fill="${primary}" />
     </svg>
 
-    <svg class="wave-svg back-wave-bottom" viewBox="0 0 216 30" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,6 Q108,0 216,8 L216,30 L0,30 Z" fill="${accent}" />
-      <path d="M0,10 Q108,4 216,12 L216,30 L0,30 Z" fill="${primary}" />
+    <svg class="wave-svg back-wave-bottom" viewBox="0 0 216 50" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,50 L0,14 Q108,0 216,14 L216,50 Z" fill="${gold}" />
+      <path d="M0,50 L0,20 Q108,6 216,20 L216,50 Z" fill="${primary}" />
     </svg>
 
     <div class="back-inner">
@@ -1094,13 +1250,35 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
         }
         <div class="brand-divider"></div>
         <div class="brand-text-wrap">
-          <div class="front-company">${escapeHtml(company.legalName)}</div>
+          <div class="front-company">${escapeHtml(company.legalName || company.name)}</div>
           ${company.tagline ? `<div class="front-tagline">${escapeHtml(company.tagline)}</div>` : ''}
         </div>
       </div>
 
+      <div class="back-title-wrap">
+        <span class="verify-pill">EMPLOYEE VERIFICATION</span>
+      </div>
+
+      <div class="qr-split-row">
+        <div class="qr-box">
+          <img src="${qrDataUrl}" alt="Verification QR" />
+        </div>
+        <div class="qr-split-divider"></div>
+        <div class="qr-scan-note">
+          <div class="qr-scan-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2zM7 7h4v4H7V7zm6 0h4v4h-4V7zm-6 6h4v4H7v-4zm6 0h2v2h-2v-2zm2 2h2v2h-2v-2z"/></svg>
+          </div>
+          <div class="qr-scan-text">Scan QR Code<br/>to Verify<br/>Employment<br/>Status</div>
+        </div>
+      </div>
+
+      <div class="back-gold-rule"></div>
+
       <div class="terms-section">
-        <span class="section-pill">Terms &amp; Conditions</span>
+        <span class="section-pill">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          TERMS &amp; CONDITIONS
+        </span>
         <div class="tc-list">
           ${termsPoints
             .map(
@@ -1114,40 +1292,54 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
         </div>
       </div>
 
-      <div class="qr-section">
-        <div class="qr-box">
-          <img src="${qrDataUrl}" alt="Verification QR" />
-        </div>
-        <span class="verify-pill">Employee Verification</span>
-      </div>
-
-      <div class="back-cyan-rule"></div>
+      <div class="back-gold-rule"></div>
 
       <div class="back-mid-split">
-        <div class="back-contact-list">
+        <div class="back-office-col">
+          <div class="office-title">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10z"/></svg>
+            REGISTERED OFFICE
+          </div>
+          <div>${escapeHtml(company.address || '—')}</div>
+        </div>
+        <div class="back-contact-col">
           <div class="back-contact-item">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>${escapeHtml(company.address)}</span>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
+            <span>${escapeHtml(company.phone || '—')}</span>
           </div>
           <div class="back-contact-item">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            <span>${escapeHtml(company.email)}</span>
-          </div>
-          <div class="back-contact-item">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
-            <span>${escapeHtml(company.phone)}</span>
+            <span>${escapeHtml(company.email || '—')}</span>
           </div>
           ${
             company.website
               ? `<div class="back-contact-item">
-                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2zm.04 5.56c.6-1.11 1.06-2.31 1.38-3.56h3.17a8.03 8.03 0 0 1-4.55 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2z"/></svg>
                    <span>${escapeHtml(company.website)}</span>
                  </div>`
               : ''
           }
         </div>
+      </div>
 
-        <div class="back-sign-seal-box">
+      <div class="emergency-bar">
+        <div class="emergency-bar-left">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
+          <span>HR EMERGENCY CONTACT</span>
+        </div>
+        <span class="emergency-bar-num">${escapeHtml(emergencyNum || '—')}</span>
+      </div>
+
+      <div class="back-footer-meta">
+        <div class="meta-date-col">
+          <div class="meta-date-lbl">Date of Issue</div>
+          <div class="meta-date-val">${escapeHtml(formatDate(issueDt))}</div>
+        </div>
+        <div class="meta-date-col">
+          <div class="meta-date-lbl">Valid Until</div>
+          <div class="meta-date-val">${escapeHtml(validity ? formatDate(validity) : '—')}</div>
+        </div>
+        <div class="back-sign-box">
           ${
             stampSrc || signSrc
               ? `<div class="sign-seal-stage ${stampSrc && signSrc ? 'has-both' : ''}">
@@ -1157,20 +1349,8 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
               : ''
           }
           <div class="back-sign-label">Authorized Signatory</div>
-          <div class="back-sign-dept">${escapeHtml(company.assets?.signatoryDesignation || 'HR Department')}</div>
+          <div class="back-sign-dept">${escapeHtml(company.assets?.signatoryDesignation || 'HR & Admin Head')}</div>
         </div>
-      </div>
-
-      <div class="emergency-row">
-        <svg class="emergency-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
-        <div>
-          <div class="emergency-lbl">Emergency Contact</div>
-          <div class="emergency-num">${escapeHtml(employee.emergencyContact || employee.mobile)}</div>
-        </div>
-      </div>
-
-      <div class="back-valid-bar">
-        ${validity ? `Valid Till : ${escapeHtml(formatDate(validity))}` : `ID : ${escapeHtml(employee.employeeId)}`}
       </div>
     </div>
   </div>`;
@@ -1179,9 +1359,12 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
 }
 
 function buildIdCardHtml(params) {
-  const primary = escapeHtml(params.company.theme?.primaryColor || '#0f2d52');
-  const accent = escapeHtml(params.company.theme?.accentColor || '#14b8a6');
+  const primary = escapeHtml(params.company.theme?.primaryColor || '#071D3A');
+  const accent = escapeHtml(params.company.theme?.accentColor || '#159B91');
   const { frontHtml, backHtml } = renderIdCardSides(params);
+  const side = params.side || 'both';
+  const bodyHtml =
+    side === 'front' ? frontHtml : side === 'back' ? backHtml : `${frontHtml}${backHtml}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1190,7 +1373,7 @@ function buildIdCardHtml(params) {
 <style>
   @page { size: 54mm 85.6mm; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #ffffff; color: #0f172a; }
+  body { margin: 0; font-family: 'Inter', 'Poppins', 'Segoe UI', Arial, sans-serif; background: #ffffff; color: #0f172a; }
   @media screen {
     body {
       padding: 18px;
@@ -1209,7 +1392,7 @@ function buildIdCardHtml(params) {
   ${getIdCardCss({ primary, accent })}
 </style>
 </head>
-<body>${frontHtml}${backHtml}${getAssetCleanupScript()}</body>
+<body>${bodyHtml}${getAssetCleanupScript()}</body>
 </html>`;
 }
 
@@ -1433,10 +1616,11 @@ export async function renderDocumentHtml({
   overrides = {},
   salarySlip = null,
   verificationUrl = '',
+  side = 'both',
 }) {
   if (documentType === 'employee_id_card') {
     const qrDataUrl = await generateQrDataUrl(verificationUrl || 'PREVIEW-UNISSUED', company.qrSettings);
-    const html = buildIdCardHtml({ company, employee, overrides, template, qrDataUrl, verificationUrl });
+    const html = buildIdCardHtml({ company, employee, overrides, template, qrDataUrl, verificationUrl, issueDate, side });
     return { html, pageFormat: 'ID_CARD' };
   }
 

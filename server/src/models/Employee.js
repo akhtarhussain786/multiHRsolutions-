@@ -44,6 +44,21 @@ const employeeSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    signatureUrl: {
+      type: String,
+      default: '',
+    },
+    workLocation: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    bloodGroup: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: '',
+    },
     department: {
       type: String,
       required: true,

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CreditCard, Download, Eye, Layers, QrCode, Save } from 'lucide-react';
+import { CreditCard, Download, Eye, Layers, Printer, QrCode, Save, Search } from 'lucide-react';
 import { apiRequest, downloadBlobWithAuth, downloadPdfWithAuth } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
@@ -10,7 +10,9 @@ export default function CardsDesignerPage() {
   const [mode, setMode] = useState('single'); // 'single' | 'sheet'
   const [cardType, setCardType] = useState('employee_id_card');
   const [employees, setEmployees] = useState([]);
+  const [empSearch, setEmpSearch] = useState('');
   const [employeeId, setEmployeeId] = useState('');
+  const [previewSide, setPreviewSide] = useState('both'); // 'both' | 'front' | 'back'
   const [sheetEmpIds, setSheetEmpIds] = useState([]);
   const [sheetSide, setSheetSide] = useState('both');
   const [qrSettings, setQrSettings] = useState({ foreground: '#0f172a', background: '#ffffff', size: 180 });
@@ -70,19 +72,33 @@ export default function CardsDesignerPage() {
     }
   };
 
-  const handlePreview = async () => {
+  const handlePreview = async (sideOverride) => {
+    const activeSide = typeof sideOverride === 'string' ? sideOverride : previewSide;
     if (!employeeId) return;
     setErr('');
     try {
       const res = await apiRequest('/documents/preview', {
         method: 'POST',
-        body: { companyId: activeCompanyId, documentType: cardType, employeeId },
+        body: { companyId: activeCompanyId, documentType: cardType, employeeId, side: activeSide },
       });
       setPreviewHtml(res.html);
       setPreviewFormat(cardType === 'employee_id_card' ? 'ID_CARD' : 'VISITING_CARD');
     } catch (error) {
       setErr(error.message);
     }
+  };
+
+  const handlePrintPreview = () => {
+    if (!previewHtml) return;
+    const win = window.open('', '_blank', 'width=860,height=720');
+    if (!win) return;
+    win.document.open();
+    win.document.write(previewHtml);
+    win.document.close();
+    setTimeout(() => {
+      win.focus();
+      win.print();
+    }, 300);
   };
 
   const handleIssue = async () => {
@@ -196,33 +212,122 @@ export default function CardsDesignerPage() {
           {mode === 'single' ? (
             <>
               <div className="field">
+                <label>Search Employee</label>
+                <div style={{ position: 'relative' }}>
+                  <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                  <input
+                    className="input"
+                    style={{ paddingLeft: 30 }}
+                    placeholder="Filter by name, ID, or designation..."
+                    value={empSearch}
+                    onChange={(e) => {
+                      const q = e.target.value;
+                      setEmpSearch(q);
+                      const matched = employees.filter((emp) =>
+                        `${emp.employeeId} ${emp.fullName} ${emp.designation} ${emp.department}`
+                          .toLowerCase()
+                          .includes(q.toLowerCase())
+                      );
+                      if (matched.length > 0 && !matched.some((m) => m._id === employeeId)) {
+                        setEmployeeId(matched[0]._id);
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
                 <label>Select Employee</label>
                 <select className="select" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
-                  {employees.map((e) => (
-                    <option key={e._id} value={e._id}>
-                      {e.employeeId} - {e.fullName} ({e.designation})
-                    </option>
-                  ))}
+                  {employees
+                    .filter((emp) =>
+                      `${emp.employeeId} ${emp.fullName} ${emp.designation} ${emp.department}`
+                        .toLowerCase()
+                        .includes(empSearch.toLowerCase())
+                    )
+                    .map((e) => (
+                      <option key={e._id} value={e._id}>
+                        {e.employeeId} - {e.fullName} ({e.designation})
+                      </option>
+                    ))}
                 </select>
               </div>
 
+              {cardType === 'employee_id_card' && (
+                <div className="field">
+                  <label>Preview Side</label>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'both', label: 'Both Sides' },
+                      { id: 'front', label: 'Front Side' },
+                      { id: 'back', label: 'Back Side' },
+                    ].map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className={`btn btn-sm ${previewSide === s.id ? 'btn-primary' : 'btn-outline'}`}
+                        onClick={() => {
+                          setPreviewSide(s.id);
+                          if (previewHtml) handlePreview(s.id);
+                        }}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-                <button type="button" className="btn btn-outline" onClick={handlePreview}>
-                  <Eye size={15} /> Preview Front &amp; Back
+                <button type="button" className="btn btn-outline" onClick={() => handlePreview()}>
+                  <Eye size={15} /> Preview {previewSide === 'front' ? 'Front' : previewSide === 'back' ? 'Back' : 'Front & Back'}
                 </button>
                 <button type="button" className="btn btn-primary" onClick={handleIssue}>
                   <QrCode size={15} /> Issue &amp; Generate Print PDF
                 </button>
-                {issuedDoc && (
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={() =>
-                      downloadPdfWithAuth(issuedDoc._id, `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}.pdf`)
-                    }
-                  >
-                    <Download size={15} /> Download Card PDF
+                {previewHtml && (
+                  <button type="button" className="btn btn-outline" onClick={handlePrintPreview}>
+                    <Printer size={15} /> Print ID Card
                   </button>
+                )}
+                {issuedDoc && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      onClick={() =>
+                        downloadPdfWithAuth(issuedDoc._id, `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}.pdf`)
+                      }
+                    >
+                      <Download size={15} /> Download Both Sides
+                    </button>
+                    {cardType === 'employee_id_card' && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() =>
+                            downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=front&logDownload=true`, {
+                              filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT.pdf`,
+                            })
+                          }
+                        >
+                          <Download size={14} /> Front PDF
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() =>
+                            downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=back&logDownload=true`, {
+                              filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK.pdf`,
+                            })
+                          }
+                        >
+                          <Download size={14} /> Back PDF
+                        </button>
+                      </>
+                    )}
+                  </>
                 )}
               </div>
             </>

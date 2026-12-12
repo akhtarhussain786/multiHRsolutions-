@@ -24,6 +24,8 @@ const EMPTY_EMP = {
   incentive: '',
   noticePeriodDays: 30,
   idExpiryDate: '',
+  workLocation: '',
+  bloodGroup: '',
   salary: {
     monthlyGross: 20000,
     basic: 10000,
@@ -46,6 +48,8 @@ export default function EmployeesPage() {
   const [editing, setEditing] = useState(null);
   const [pendingPhotoFile, setPendingPhotoFile] = useState(null);
   const [pendingPhotoPreview, setPendingPhotoPreview] = useState('');
+  const [pendingSignFile, setPendingSignFile] = useState(null);
+  const [pendingSignPreview, setPendingSignPreview] = useState('');
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -110,12 +114,34 @@ export default function EmployeesPage() {
           fd.append('photo', pendingPhotoFile);
           await apiRequest(`/employees/${created.employee._id}/photo`, { method: 'POST', body: fd });
         }
+        if (pendingSignFile && created.employee?._id) {
+          const fd = new FormData();
+          fd.append('signature', pendingSignFile);
+          await apiRequest(`/employees/${created.employee._id}/signature`, { method: 'POST', body: fd });
+        }
         setMsg(`Created employee ${editing.fullName} (${editing.employeeId}).`);
       }
       setEditing(null);
       setPendingPhotoFile(null);
       setPendingPhotoPreview('');
+      setPendingSignFile(null);
+      setPendingSignPreview('');
       await load();
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleSignatureUpload = async (empId, file) => {
+    if (!file) return;
+    setErr('');
+    try {
+      const fd = new FormData();
+      fd.append('signature', file);
+      const res = await apiRequest(`/employees/${empId}/signature`, { method: 'POST', body: fd });
+      setEditing(res.employee);
+      await load();
+      setMsg('Employee signature uploaded.');
     } catch (error) {
       setErr(error.message);
     }
@@ -647,6 +673,33 @@ export default function EmployeesPage() {
                     onChange={(e) => setEditing({ ...editing, idExpiryDate: e.target.value })}
                   />
                 </div>
+                <div className="field">
+                  <label>Work Location</label>
+                  <input
+                    className="input"
+                    placeholder="e.g. Siwan, Bihar"
+                    value={editing.workLocation || ''}
+                    onChange={(e) => setEditing({ ...editing, workLocation: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Blood Group</label>
+                  <select
+                    className="select"
+                    value={editing.bloodGroup || ''}
+                    onChange={(e) => setEditing({ ...editing, bloodGroup: e.target.value })}
+                  >
+                    <option value="">-- Select --</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
               </div>
 
               <div
@@ -708,6 +761,33 @@ export default function EmployeesPage() {
                   <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 4 }}>
                     PNG / JPG / WEBP (Used on Employee ID Card &amp; QR Verification)
                   </div>
+                </div>
+                {(pendingSignPreview || editing.signatureUrl) && (
+                  <img
+                    src={pendingSignPreview || editing.signatureUrl}
+                    alt="Employee Signature"
+                    style={{ height: 36, maxWidth: 90, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #cbd5e1', padding: 2 }}
+                  />
+                )}
+                <div>
+                  <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                    <Upload size={14} /> {editing._id ? 'Upload Signature' : 'Employee Signature'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (editing._id) {
+                          handleSignatureUpload(editing._id, file);
+                        } else {
+                          setPendingSignFile(file);
+                          setPendingSignPreview(URL.createObjectURL(file));
+                        }
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

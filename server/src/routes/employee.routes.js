@@ -222,6 +222,9 @@ router.put('/:id', requireAuth, async (req, res, next) => {
       'mobile',
       'email',
       'photoUrl',
+      'signatureUrl',
+      'workLocation',
+      'bloodGroup',
       'department',
       'designation',
       'jobProfileId',
@@ -299,6 +302,49 @@ router.post(
       });
 
       res.json({ photoUrl, employee: emp });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.post(
+  '/:id/signature',
+  requireAuth,
+  async (req, res, next) => {
+    try {
+      const emp = await Employee.findById(req.params.id);
+      if (!emp) return res.status(404).json({ error: 'Employee not found.' });
+      if (!hasCompanyAccess(req.user, emp.companyId)) {
+        return res.status(403).json({ error: 'Access denied.' });
+      }
+      req.employeeDoc = emp;
+      req.uploadSubdir = `employees/${emp.companyId}`;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  },
+  uploadImage.single('signature'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: 'No signature uploaded.' });
+      const emp = req.employeeDoc;
+      const signatureUrl = `/uploads/employees/${emp.companyId}/${req.file.filename}`;
+      emp.signatureUrl = signatureUrl;
+      await emp.save();
+
+      await recordAudit({
+        companyId: emp.companyId,
+        user: req.user,
+        action: 'EMPLOYEE_SIGNATURE_UPDATED',
+        entityType: 'Employee',
+        entityId: emp._id,
+        summary: `Updated signature for ${emp.fullName} (${emp.employeeId}).`,
+        req,
+      });
+
+      res.json({ signatureUrl, employee: emp });
     } catch (err) {
       next(err);
     }
