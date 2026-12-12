@@ -587,7 +587,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     z-index: 1;
   }
   .front-wave-top { top: 0; height: 17.5mm; }
-  .front-wave-bottom { bottom: 0; height: 11.5mm; }
+  .front-wave-bottom { bottom: 0; height: 12mm; }
   .front-top-brand {
     position: relative;
     z-index: 2;
@@ -797,7 +797,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     margin-top: auto;
-    margin-bottom: 5.2mm;
+    margin-bottom: 4.2mm;
     padding-right: 4.2mm;
     display: flex;
     flex-direction: column;
@@ -827,7 +827,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     font-size: 4.4pt;
     font-weight: 700;
     letter-spacing: 0.45px;
-    padding: 2.2mm 2mm 1.5mm;
+    padding: 0.8mm 2mm 3.2mm;
   }
 
   /* Back Side */
