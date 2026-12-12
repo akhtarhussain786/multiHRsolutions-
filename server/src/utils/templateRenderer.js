@@ -1068,32 +1068,32 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   .sign-seal-stage {
     position: relative;
     width: 16mm;
-    height: 5.8mm;
+    height: 4.8mm;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 1.2mm;
+    margin-top: 2.2mm;
     margin-bottom: 0.2mm;
   }
   .id-stamp-img {
-    max-height: 5.6mm;
-    max-width: 15mm;
-    object-fit: contain;
-    opacity: 0.35;
-    filter: brightness(0) invert(1);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
   }
   .id-sign-img {
-    max-height: 4.6mm;
+    max-height: 4.4mm;
     max-width: 15mm;
     object-fit: contain;
     filter: brightness(0) invert(1);
   }
   .sign-seal-stage.has-both .id-sign-img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
   }
   .back-sign-label {
     border-top: 0.2mm solid ${gold};
