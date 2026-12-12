@@ -679,8 +679,8 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     pointer-events: none;
   }
   .photo-frame {
-    width: 19.5mm;
-    height: 21mm;
+    width: 18.5mm;
+    height: 19.5mm;
     border-radius: 2.4mm;
     border: 0.65mm solid ${gold};
     background: #ffffff;
@@ -741,7 +741,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     z-index: 2;
     padding: 0 3.6mm;
     display: grid;
-    gap: 1.05mm;
+    gap: 0.85mm;
   }
   .front-info-row {
     display: flex;
@@ -797,7 +797,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     margin-top: auto;
-    margin-bottom: 0.6mm;
+    margin-bottom: 5.2mm;
     padding-right: 4.2mm;
     display: flex;
     flex-direction: column;
@@ -832,7 +832,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
 
   /* Back Side */
   .back-wave-top { top: 0; height: 17mm; }
-  .back-wave-bottom { bottom: 0; height: 12.5mm; }
+  .back-wave-bottom { bottom: 0; height: 14.5mm; }
   .back-inner {
     position: relative;
     z-index: 2;
@@ -1067,23 +1067,25 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   }
   .sign-seal-stage {
     position: relative;
-    width: 14mm;
-    height: 5.5mm;
+    width: 16mm;
+    height: 5.8mm;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: 1.2mm;
     margin-bottom: 0.2mm;
   }
   .id-stamp-img {
-    max-height: 5.5mm;
-    max-width: 14mm;
+    max-height: 5.6mm;
+    max-width: 15mm;
     object-fit: contain;
-    opacity: 0.78;
+    opacity: 0.35;
     filter: brightness(0) invert(1);
   }
   .id-sign-img {
-    max-height: 4.5mm;
-    max-width: 14mm;
+    max-height: 4.6mm;
+    max-width: 15mm;
     object-fit: contain;
     filter: brightness(0) invert(1);
   }
