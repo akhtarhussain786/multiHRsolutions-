@@ -269,7 +269,6 @@ router.post('/issue', requireAuth, requireCompanyAccess((req) => req.body.compan
       overrides,
       salarySlip,
       verificationUrl,
-      side,
     });
 
     ensurePdfDir();
@@ -595,27 +594,7 @@ router.post('/:id/email', requireAuth, async (req, res, next) => {
       return res.status(400).json({ error: 'Recipient email address is required.' });
     }
 
-    const side = ['front', 'back'].includes(String(req.query.side)) ? String(req.query.side) : 'both';
-    let pdfBuffer;
-    if (side !== 'both' && (doc.documentType === 'employee_id_card' || doc.documentType === 'visiting_card')) {
-      const [companyDoc, employeeDoc] = await Promise.all([
-        Company.findById(doc.companyId).lean(),
-        Employee.findById(doc.employeeObjectId).lean(),
-      ]);
-      const { html, pageFormat } = await renderDocumentHtml({
-        company: companyDoc || doc.snapshot?.company,
-        documentType: doc.documentType,
-        documentNumber: doc.documentNumber,
-        issueDate: doc.issueDate,
-        employee: employeeDoc || doc.snapshot?.employee,
-        overrides: doc.snapshot?.overrides || {},
-        verificationUrl: doc.snapshot?.verificationUrl || '',
-        side,
-      });
-      pdfBuffer = await generatePdfBufferFromHtml(html, pageFormat);
-    } else {
-      pdfBuffer = await loadOrRegeneratePdf(doc);
-    }
+    const pdfBuffer = await loadOrRegeneratePdf(doc);
     const result = await sendDocumentEmail({
       company,
       document: doc,
@@ -818,50 +797,6 @@ router.post('/cards-sheet/pdf', requireAuth, requireCompanyAccess((req) => req.b
     next(err);
   }
 });
-
-async function handleCardImageExport(req, res, next, format) {
-  try {
-    const doc = await IssuedDocument.findById(req.params.id);
-    if (!doc) return res.status(404).json({ error: 'Document not found.' });
-    if (!hasCompanyAccess(req.user, doc.companyId)) {
-      return res.status(403).json({ error: 'Access denied.' });
-    }
-    if (doc.documentType !== 'employee_id_card' && doc.documentType !== 'visiting_card') {
-      return res.status(400).json({ error: 'Image export is supported for ID Cards and Visiting Cards.' });
-    }
-
-    const side = req.query.side === 'back' ? 'back' : 'front';
-    const [companyDoc, employeeDoc] = await Promise.all([
-      Company.findById(doc.companyId).lean(),
-      Employee.findById(doc.employeeObjectId).lean(),
-    ]);
-    const { html } = await renderDocumentHtml({
-      company: companyDoc || doc.snapshot?.company,
-      documentType: doc.documentType,
-      documentNumber: doc.documentNumber,
-      issueDate: doc.issueDate,
-      employee: employeeDoc || doc.snapshot?.employee,
-      overrides: doc.snapshot?.overrides || {},
-      verificationUrl: doc.snapshot?.verificationUrl || '',
-      side,
-    });
-    const selector = doc.documentType === 'visiting_card' ? '.vcard' : '.card-sheet';
-    const isJpg = format === 'jpg';
-    const buffer = isJpg
-      ? await generateJpgBufferFromHtml(html, selector)
-      : await generatePngBufferFromHtml(html, selector);
-    const ext = isJpg ? 'jpg' : 'png';
-    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-HQ.${ext}`;
-    res.setHeader('Content-Type', isJpg ? 'image/jpeg' : 'image/png');
-    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
-    res.send(buffer);
-  } catch (err) {
-    next(err);
-  }
-}
-
-router.get('/:id/png', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'png'));
-router.get('/:id/jpg', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'jpg'));
 
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
