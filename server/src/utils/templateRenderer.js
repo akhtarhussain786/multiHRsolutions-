@@ -586,23 +586,23 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     pointer-events: none;
     z-index: 1;
   }
-  .front-wave-top { top: 0; height: 17.5mm; }
-  .front-wave-bottom { bottom: 0; height: 12mm; }
+  .front-wave-top { top: 0; height: 16.5mm; }
   .front-top-brand {
     position: relative;
     z-index: 2;
     display: flex;
     align-items: center;
     gap: 1.8mm;
-    padding: 3.8mm 3.2mm 0;
-    color: #ffffff;
-    min-height: 11.5mm;
+    padding: 3.6mm 3.2mm 0;
+    color: #071D3A;
+    min-height: 11mm;
   }
   .brand-badge {
     width: 7.4mm;
     height: 7.4mm;
     border-radius: 1.6mm;
     background: #ffffff;
+    border: 0.35mm solid #93c5fd;
     padding: 0.45mm;
     object-fit: contain;
     flex-shrink: 0;
@@ -616,7 +616,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   .brand-divider {
     width: 0.28mm;
     height: 7mm;
-    background: rgba(255, 255, 255, 0.72);
+    background: #93c5fd;
     flex-shrink: 0;
   }
   .brand-text-wrap {
@@ -626,12 +626,13 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   .front-company {
     font-size: 6.1pt;
     font-weight: 800;
+    color: #071D3A;
     line-height: 1.12;
   }
   .front-tagline {
     font-size: 3.9pt;
     font-style: italic;
-    color: #e2e8f0;
+    color: #475569;
     line-height: 1.15;
     margin-top: 0.35mm;
   }
@@ -642,20 +643,21 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     align-items: center;
     justify-content: center;
     gap: 1.4mm;
-    margin: 2.1mm 3.2mm 0;
+    margin: 2.2mm 3.2mm 0;
   }
   .id-title-line {
     flex: 1;
     height: 0.3mm;
-    background: ${gold};
+    background: #93c5fd;
   }
   .id-title-badge {
-    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
-    color: ${navy};
-    font-size: 5pt;
+    background: #fef9e7;
+    border: 0.35mm solid #d49b1a;
+    color: #071D3A;
+    font-size: 4.9pt;
     font-weight: 800;
     letter-spacing: 0.35px;
-    padding: 0.75mm 3mm;
+    padding: 0.65mm 2.8mm;
     border-radius: 999px;
     white-space: nowrap;
   }
@@ -718,13 +720,14 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     margin: 0.9mm auto 0;
-    background: ${navy};
-    color: #ffffff;
-    font-size: 5.7pt;
-    font-weight: 700;
+    background: #eff6ff;
+    border: 0.35mm solid #93c5fd;
+    color: #071D3A;
+    font-size: 5.6pt;
+    font-weight: 800;
     letter-spacing: 0.35px;
     text-transform: uppercase;
-    padding: 0.75mm 3.8mm;
+    padding: 0.65mm 3.6mm;
     border-radius: 999px;
     max-width: 46mm;
     text-align: center;
@@ -733,7 +736,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   .name-accent-line {
     width: 44mm;
     height: 0.28mm;
-    background: ${gold};
+    background: #93c5fd;
     margin: 1.2mm auto 1.3mm;
   }
   .front-info-list {
@@ -755,16 +758,18 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     width: 3.1mm;
     height: 3.1mm;
     border-radius: 50%;
-    background: ${navy};
-    color: #ffffff;
+    background: #eff6ff;
+    border: 0.28mm solid #93c5fd;
+    color: #071D3A;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
   .info-ico.blood {
-    background: ${navy};
-    color: #ef4444;
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
   }
   .info-ico svg {
     width: 1.8mm;
@@ -797,14 +802,14 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     margin-top: auto;
-    margin-bottom: 4.2mm;
+    margin-bottom: 1.4mm;
     padding-right: 4.2mm;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
   }
   .emp-sign-img {
-    max-height: 4.2mm;
+    max-height: 4.4mm;
     max-width: 16mm;
     object-fit: contain;
     mix-blend-mode: multiply;
@@ -822,17 +827,19 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   .front-footer-text {
     position: relative;
     z-index: 2;
+    background: #ffffff;
+    border-top: 0.45mm solid #93c5fd;
     text-align: center;
-    color: #ffffff;
-    font-size: 4.6pt;
+    color: #334155;
+    font-size: 4.5pt;
     font-weight: 800;
     letter-spacing: 0.45px;
-    padding: 0.8mm 2mm 3.2mm;
+    padding: 1.6mm 2mm 2mm;
+    margin: 0 2.4mm;
   }
 
   /* Back Side */
-  .back-wave-top { top: 0; height: 17mm; }
-  .back-wave-bottom { bottom: 0; height: 14.5mm; }
+  .back-wave-top { top: 0; height: 16mm; }
   .back-inner {
     position: relative;
     z-index: 2;
@@ -840,13 +847,13 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 3.4mm 3.2mm 1.1mm;
+    padding: 3.2mm 3.2mm 1.4mm;
   }
   .back-top-brand {
     display: flex;
     align-items: center;
     gap: 1.8mm;
-    color: #ffffff;
+    color: #071D3A;
     min-height: 9.8mm;
   }
   .back-top-brand .brand-badge {
@@ -862,11 +869,12 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   }
   .verify-pill {
     display: inline-block;
-    background: ${navy};
-    color: #ffffff;
+    background: #eff6ff;
+    border: 0.35mm solid #93c5fd;
+    color: #071D3A;
     font-size: 5pt;
     font-weight: 800;
-    padding: 0.65mm 4mm;
+    padding: 0.55mm 3.8mm;
     border-radius: 999px;
     letter-spacing: 0.3px;
   }
@@ -921,8 +929,8 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
   }
   .back-gold-rule {
     height: 0.28mm;
-    background: ${gold};
-    margin: 0.8mm 0;
+    background: #bfdbfe;
+    margin: 0.7mm 0;
   }
   .terms-section {
     text-align: left;
@@ -931,11 +939,12 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     display: inline-flex;
     align-items: center;
     gap: 1mm;
-    background: ${navy};
-    color: #ffffff;
+    background: #eff6ff;
+    border: 0.32mm solid #93c5fd;
+    color: #071D3A;
     font-size: 4.7pt;
     font-weight: 800;
-    padding: 0.5mm 3mm;
+    padding: 0.45mm 2.8mm;
     border-radius: 999px;
     letter-spacing: 0.2px;
   }
@@ -957,8 +966,9 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     width: 2.5mm;
     height: 2.5mm;
     border-radius: 50%;
-    background: ${navy};
-    color: #ffffff;
+    background: #eff6ff;
+    border: 0.25mm solid #93c5fd;
+    color: #071D3A;
     font-size: 3.6pt;
     font-weight: 800;
     display: inline-flex;
@@ -1019,26 +1029,28 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #b91c1c;
-    color: #ffffff;
+    background: #fef2f2;
+    border: 0.32mm solid #fca5a5;
+    color: #991b1b;
     border-radius: 999px;
-    padding: 0.55mm 2.2mm;
-    font-size: 4.3pt;
+    padding: 0.45mm 2mm;
+    font-size: 4.2pt;
     font-weight: 800;
-    margin: 0.7mm 0 1mm;
+    margin: 0.6mm 0 0.7mm;
   }
   .emergency-bar-left {
     display: flex;
     align-items: center;
     gap: 1mm;
   }
-  .emergency-bar-left svg { width: 2.2mm; height: 2.2mm; }
+  .emergency-bar-left svg { width: 2.2mm; height: 2.2mm; color: #dc2626; }
   .emergency-bar-num {
     background: #ffffff;
-    color: #b91c1c;
-    padding: 0.2mm 1.8mm;
+    border: 0.25mm solid #fca5a5;
+    color: #991b1b;
+    padding: 0.15mm 1.6mm;
     border-radius: 999px;
-    font-size: 4.3pt;
+    font-size: 4.2pt;
     font-weight: 800;
   }
   .back-footer-meta {
@@ -1046,18 +1058,20 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.2mm;
-    color: #ffffff;
-    padding-top: 1.2mm;
+    background: #ffffff;
+    border-top: 0.45mm solid #93c5fd;
+    color: #1e293b;
+    padding-top: 1.1mm;
     padding-bottom: 0.2mm;
   }
   .meta-date-col {
     font-size: 3.7pt;
     line-height: 1.22;
-    border-right: 0.2mm solid ${gold};
+    border-right: 0.25mm solid #bfdbfe;
     padding-right: 1.4mm;
   }
-  .meta-date-lbl { color: #cbd5e1; }
-  .meta-date-val { font-weight: 700; color: #ffffff; }
+  .meta-date-lbl { color: #64748b; }
+  .meta-date-val { font-weight: 700; color: #0f172a; }
   .back-sign-box {
     display: flex;
     flex-direction: column;
@@ -1073,7 +1087,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 2.2mm;
+    margin-top: 0.2mm;
     margin-bottom: 0.2mm;
   }
   .id-stamp-img {
@@ -1087,7 +1101,7 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     max-height: 4.4mm;
     max-width: 15mm;
     object-fit: contain;
-    filter: brightness(0) invert(1);
+    mix-blend-mode: multiply;
   }
   .sign-seal-stage.has-both .id-sign-img {
     position: relative;
@@ -1096,17 +1110,17 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     transform: none;
   }
   .back-sign-label {
-    border-top: 0.2mm solid ${gold};
+    border-top: 0.22mm solid #64748b;
     padding-top: 0.3mm;
     width: 100%;
     font-size: 3.6pt;
     font-weight: 700;
-    color: #ffffff;
+    color: #0f172a;
     line-height: 1.15;
   }
   .back-sign-dept {
     font-size: 3.4pt;
-    color: #e2e8f0;
+    color: #475569;
   }`;
 }
 
@@ -1146,9 +1160,9 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
   const frontHtml = `
   <div class="card-sheet card-front">
     <div class="lanyard-slot" aria-hidden="true"></div>
-    <svg class="wave-svg front-wave-top" viewBox="0 0 216 70" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,0 L216,0 L216,52 Q128,70 0,60 Z" fill="${gold}" />
-      <path d="M0,0 L216,0 L216,46 Q126,64 0,54 Z" fill="${primary}" />
+    <svg class="wave-svg front-wave-top" viewBox="0 0 216 66" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L216,0 L216,48 Q126,64 0,56 Z" fill="#eff6ff" />
+      <path d="M0,56 Q126,64 216,48" fill="none" stroke="#93c5fd" stroke-width="2" />
     </svg>
 
     <div class="front-top-brand">
@@ -1223,24 +1237,15 @@ function renderIdCardSides({ company, employee, overrides = {}, template, qrData
       <div class="emp-sign-line">Employee Signature</div>
     </div>
 
-    <svg class="wave-svg front-wave-bottom" viewBox="0 0 216 46" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,46 L0,16 Q96,0 216,18 L216,46 Z" fill="${gold}" />
-      <path d="M0,46 L0,22 Q98,6 216,24 L216,46 Z" fill="${primary}" />
-    </svg>
     <div class="front-footer-text">INTEGRITY &nbsp;|&nbsp; EXCELLENCE &nbsp;|&nbsp; GROWTH</div>
   </div>`;
 
   const backHtml = `
   <div class="card-sheet card-back">
     <div class="lanyard-slot" aria-hidden="true"></div>
-    <svg class="wave-svg back-wave-top" viewBox="0 0 216 68" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,0 L216,0 L216,50 Q126,68 0,58 Z" fill="${gold}" />
-      <path d="M0,0 L216,0 L216,44 Q124,62 0,52 Z" fill="${primary}" />
-    </svg>
-
-    <svg class="wave-svg back-wave-bottom" viewBox="0 0 216 50" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,50 L0,14 Q108,0 216,14 L216,50 Z" fill="${gold}" />
-      <path d="M0,50 L0,20 Q108,6 216,20 L216,50 Z" fill="${primary}" />
+    <svg class="wave-svg back-wave-top" viewBox="0 0 216 64" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L216,0 L216,46 Q124,62 0,54 Z" fill="#eff6ff" />
+      <path d="M0,54 Q124,62 216,46" fill="none" stroke="#93c5fd" stroke-width="2" />
     </svg>
 
     <div class="back-inner">
