@@ -101,8 +101,8 @@ export async function generateImageBufferFromHtml(html, selector = '.vcard', for
   const browser = await getBrowser();
   const page = await browser.newPage();
   try {
-    // ~480 DPI (5x 96 CSS DPI) for ultra-sharp PVC card & print output
-    await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: 5 });
+    // 384 DPI (4x 96 CSS DPI) for sharp PVC print output without excessive GPU/RAM overhead
+    await page.setViewport({ width: 520, height: 520, deviceScaleFactor: 4 });
     await page.setContent(html, { waitUntil: 'networkidle0' });
     await page.evaluate(async () => {
       if (window.__assetsCleanReady) {
@@ -119,7 +119,7 @@ export async function generateImageBufferFromHtml(html, selector = '.vcard', for
     }
     const isJpeg = format === 'jpeg' || format === 'jpg';
     const uint8 = await target.screenshot(
-      isJpeg ? { type: 'jpeg', quality: 100, omitBackground: false } : { type: 'png', omitBackground: false }
+      isJpeg ? { type: 'jpeg', quality: 98 } : { type: 'png', omitBackground: false }
     );
     return Buffer.from(uint8);
   } finally {
