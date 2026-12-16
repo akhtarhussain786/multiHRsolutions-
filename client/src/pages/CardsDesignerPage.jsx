@@ -88,6 +88,46 @@ export default function CardsDesignerPage() {
     }
   };
 
+  const ensureIssuedDoc = async () => {
+    if (issuedDoc && issuedDoc.snapshot?.employee?._id === employeeId && issuedDoc.documentType === cardType) {
+      return issuedDoc;
+    }
+    const res = await apiRequest('/documents/issue', {
+      method: 'POST',
+      body: { companyId: activeCompanyId, documentType: cardType, employeeId },
+    });
+    setIssuedDoc(res.document);
+    setPreviewHtml(res.document.snapshot.renderedHtml);
+    setPreviewFormat(cardType === 'employee_id_card' ? 'ID_CARD' : 'VISITING_CARD');
+    return res.document;
+  };
+
+  const handleDownloadCardFile = async (side, format) => {
+    if (!employeeId) return;
+    setBusy(true);
+    setErr('');
+    setMsg('');
+    try {
+      const doc = await ensureIssuedDoc();
+      const baseName = doc.documentNumber.replace(/[/\\]/g, '_');
+      if (format === 'jpg' || format === 'png') {
+        await downloadBlobWithAuth(`/documents/${doc._id}/${format}?side=${side}`, {
+          filename: `${baseName}-${side.toUpperCase()}-HQ.${format}`,
+        });
+        setMsg(`Downloaded ${side.toUpperCase()} ${format.toUpperCase()} (High Quality).`);
+      } else {
+        await downloadBlobWithAuth(`/documents/${doc._id}/pdf?side=${side}&logDownload=true`, {
+          filename: side === 'both' ? `${baseName}.pdf` : `${baseName}-${side.toUpperCase()}.pdf`,
+        });
+        setMsg(`Downloaded ${side.toUpperCase()} PDF.`);
+      }
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handlePrintPreview = () => {
     if (!previewHtml) return;
     const win = window.open('', '_blank', 'width=860,height=720');
@@ -280,7 +320,7 @@ export default function CardsDesignerPage() {
                 <button type="button" className="btn btn-outline" onClick={() => handlePreview()}>
                   <Eye size={15} /> Preview {previewSide === 'front' ? 'Front' : previewSide === 'back' ? 'Back' : 'Front & Back'}
                 </button>
-                <button type="button" className="btn btn-primary" onClick={handleIssue}>
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={handleIssue}>
                   <QrCode size={15} /> Issue &amp; Generate Print PDF
                 </button>
                 {previewHtml && (
@@ -288,82 +328,65 @@ export default function CardsDesignerPage() {
                     <Printer size={15} /> Print ID Card
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  disabled={busy || !employeeId}
+                  onClick={() => handleDownloadCardFile('front', 'jpg')}
+                >
+                  <Download size={14} /> Front JPG (HQ)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  disabled={busy || !employeeId}
+                  onClick={() => handleDownloadCardFile('back', 'jpg')}
+                >
+                  <Download size={14} /> Back JPG (HQ)
+                </button>
                 {issuedDoc && (
                   <>
                     <button
                       type="button"
-                      className="btn btn-success"
+                      className="btn btn-outline btn-sm"
+                      disabled={busy}
                       onClick={() =>
                         downloadPdfWithAuth(issuedDoc._id, `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}.pdf`)
                       }
                     >
-                      <Download size={15} /> Download Both Sides
+                      <Download size={14} /> Both Sides PDF
                     </button>
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=front&logDownload=true`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT.pdf`,
-                        })
-                      }
+                      disabled={busy}
+                      onClick={() => handleDownloadCardFile('front', 'pdf')}
                     >
                       <Download size={14} /> Front PDF
                     </button>
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/pdf?side=back&logDownload=true`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK.pdf`,
-                        })
-                      }
+                      disabled={busy}
+                      onClick={() => handleDownloadCardFile('back', 'pdf')}
                     >
                       <Download size={14} /> Back PDF
                     </button>
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/png?side=front`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT-300DPI.png`,
-                        })
-                      }
+                      disabled={busy}
+                      onClick={() => handleDownloadCardFile('front', 'png')}
                     >
-                      <Download size={14} /> Front PNG (300 DPI)
+                      <Download size={14} /> Front PNG (HQ)
                     </button>
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/png?side=back`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-HQ.png`,
-                        })
-                      }
+                      disabled={busy}
+                      onClick={() => handleDownloadCardFile('back', 'png')}
                     >
                       <Download size={14} /> Back PNG (HQ)
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/jpg?side=front`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT-HQ.jpg`,
-                        })
-                      }
-                    >
-                      <Download size={14} /> Front JPG (HQ)
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() =>
-                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/jpg?side=back`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-HQ.jpg`,
-                        })
-                      }
-                    >
-                      <Download size={14} /> Back JPG (HQ)
                     </button>
                   </>
                 )}
