@@ -824,8 +824,8 @@ function getIdCardCss({ primary, accent, gold = '#E6B323' }) {
     z-index: 2;
     text-align: center;
     color: #ffffff;
-    font-size: 4.4pt;
-    font-weight: 700;
+    font-size: 4.6pt;
+    font-weight: 800;
     letter-spacing: 0.45px;
     padding: 0.8mm 2mm 3.2mm;
   }
@@ -1374,8 +1374,16 @@ function buildIdCardHtml(params) {
 <meta charset="UTF-8" />
 <style>
   @page { size: 54mm 85.6mm; margin: 0; }
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
   body { margin: 0; font-family: 'Inter', 'Poppins', 'Segoe UI', Arial, sans-serif; background: #ffffff; color: #0f172a; }
+  @media print {
+    .card-sheet { border: none !important; box-shadow: none !important; }
+  }
   @media screen {
     body {
       padding: 18px;
@@ -1827,7 +1835,12 @@ function buildVisitingCardHtml(params) {
 <meta charset="UTF-8" />
 <style>
   @page { size: 94.9mm 56.8mm; margin: 0; }
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
   body { margin: 0; font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
   @media screen {
     body {
@@ -1906,7 +1919,12 @@ export async function renderMultiCardSheetHtml({ company, cardType, items, templ
 <meta charset="UTF-8" />
 <style>
   @page { size: A4; margin: 8mm; }
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
   body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
   .a4-sheet {
     width: 194mm;

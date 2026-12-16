@@ -12,7 +12,7 @@ import { env } from '../config/env.js';
 import { generateVerificationToken } from '../utils/crypto.js';
 import { calculateSalarySlip } from '../utils/salaryCalculator.js';
 import { renderDocumentHtml, renderMultiCardSheetHtml } from '../utils/templateRenderer.js';
-import { generatePdfBufferFromHtml, generatePngBufferFromHtml } from '../utils/pdfGenerator.js';
+import { generateJpgBufferFromHtml, generatePdfBufferFromHtml, generatePngBufferFromHtml } from '../utils/pdfGenerator.js';
 import { sendDocumentEmail } from '../utils/mailer.js';
 import { dispatchWhatsApp } from '../utils/whatsapp.js';
 import { recordAudit } from '../utils/audit.js';
@@ -537,7 +537,7 @@ router.get('/:id/pdf', requireAuth, async (req, res, next) => {
   }
 });
 
-router.get('/:id/png', requireAuth, async (req, res, next) => {
+async function handleCardImageExport(req, res, next, format) {
   try {
     const doc = await IssuedDocument.findById(req.params.id);
     if (!doc) return res.status(404).json({ error: 'Document not found.' });
@@ -545,7 +545,7 @@ router.get('/:id/png', requireAuth, async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied.' });
     }
     if (doc.documentType !== 'employee_id_card' && doc.documentType !== 'visiting_card') {
-      return res.status(400).json({ error: 'PNG export is supported for ID Cards and Visiting Cards.' });
+      return res.status(400).json({ error: 'Image export is supported for ID Cards and Visiting Cards.' });
     }
 
     const side = req.query.side === 'back' ? 'back' : 'front';
@@ -564,15 +564,22 @@ router.get('/:id/png', requireAuth, async (req, res, next) => {
       side,
     });
     const selector = doc.documentType === 'visiting_card' ? '.vcard' : '.card-sheet';
-    const pngBuffer = await generatePngBufferFromHtml(html, selector);
-    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-300DPI.png`;
-    res.setHeader('Content-Type', 'image/png');
+    const isJpg = format === 'jpg';
+    const buffer = isJpg
+      ? await generateJpgBufferFromHtml(html, selector)
+      : await generatePngBufferFromHtml(html, selector);
+    const ext = isJpg ? 'jpg' : 'png';
+    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-HQ.${ext}`;
+    res.setHeader('Content-Type', isJpg ? 'image/jpeg' : 'image/png');
     res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
-    res.send(pngBuffer);
+    res.send(buffer);
   } catch (err) {
     next(err);
   }
-});
+}
+
+router.get('/:id/png', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'png'));
+router.get('/:id/jpg', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'jpg'));
 
 router.post('/:id/email', requireAuth, async (req, res, next) => {
   try {
@@ -812,7 +819,7 @@ router.post('/cards-sheet/pdf', requireAuth, requireCompanyAccess((req) => req.b
   }
 });
 
-router.get('/:id/png', requireAuth, async (req, res, next) => {
+async function handleCardImageExport(req, res, next, format) {
   try {
     const doc = await IssuedDocument.findById(req.params.id);
     if (!doc) return res.status(404).json({ error: 'Document not found.' });
@@ -820,7 +827,7 @@ router.get('/:id/png', requireAuth, async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied.' });
     }
     if (doc.documentType !== 'employee_id_card' && doc.documentType !== 'visiting_card') {
-      return res.status(400).json({ error: 'PNG export is supported for ID Cards and Visiting Cards.' });
+      return res.status(400).json({ error: 'Image export is supported for ID Cards and Visiting Cards.' });
     }
 
     const side = req.query.side === 'back' ? 'back' : 'front';
@@ -839,15 +846,22 @@ router.get('/:id/png', requireAuth, async (req, res, next) => {
       side,
     });
     const selector = doc.documentType === 'visiting_card' ? '.vcard' : '.card-sheet';
-    const pngBuffer = await generatePngBufferFromHtml(html, selector);
-    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-300DPI.png`;
-    res.setHeader('Content-Type', 'image/png');
+    const isJpg = format === 'jpg';
+    const buffer = isJpg
+      ? await generateJpgBufferFromHtml(html, selector)
+      : await generatePngBufferFromHtml(html, selector);
+    const ext = isJpg ? 'jpg' : 'png';
+    const downloadName = `${doc.documentNumber.replace(/[/\\]/g, '_')}-${side.toUpperCase()}-HQ.${ext}`;
+    res.setHeader('Content-Type', isJpg ? 'image/jpeg' : 'image/png');
     res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
-    res.send(pngBuffer);
+    res.send(buffer);
   } catch (err) {
     next(err);
   }
-});
+}
+
+router.get('/:id/png', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'png'));
+router.get('/:id/jpg', requireAuth, (req, res, next) => handleCardImageExport(req, res, next, 'jpg'));
 
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {

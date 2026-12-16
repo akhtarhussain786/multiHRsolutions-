@@ -95,14 +95,14 @@ export async function generatePdfBufferFromHtml(html, pageFormat = 'A4') {
 }
 
 /**
- * Generates a high-resolution 300 DPI PNG buffer of a single card side (.vcard or .card-sheet).
+ * Generates a high-resolution image buffer (PNG or 100%-quality JPEG) of a single card side.
  */
-export async function generatePngBufferFromHtml(html, selector = '.vcard') {
+export async function generateImageBufferFromHtml(html, selector = '.vcard', format = 'png') {
   const browser = await getBrowser();
   const page = await browser.newPage();
   try {
-    // 300 DPI / 96 CSS DPI = 3.125 scale factor
-    await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: 3.125 });
+    // ~480 DPI (5x 96 CSS DPI) for ultra-sharp PVC card & print output
+    await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: 5 });
     await page.setContent(html, { waitUntil: 'networkidle0' });
     await page.evaluate(async () => {
       if (window.__assetsCleanReady) {
@@ -115,11 +115,22 @@ export async function generatePngBufferFromHtml(html, selector = '.vcard') {
 
     const target = await page.$(selector);
     if (!target) {
-      throw new Error(`Card element "${selector}" not found for PNG export.`);
+      throw new Error(`Card element "${selector}" not found for image export.`);
     }
-    const uint8 = await target.screenshot({ type: 'png', omitBackground: false });
+    const isJpeg = format === 'jpeg' || format === 'jpg';
+    const uint8 = await target.screenshot(
+      isJpeg ? { type: 'jpeg', quality: 100, omitBackground: false } : { type: 'png', omitBackground: false }
+    );
     return Buffer.from(uint8);
   } finally {
     await page.close();
   }
+}
+
+export async function generatePngBufferFromHtml(html, selector = '.vcard') {
+  return generateImageBufferFromHtml(html, selector, 'png');
+}
+
+export async function generateJpgBufferFromHtml(html, selector = '.vcard') {
+  return generateImageBufferFromHtml(html, selector, 'jpeg');
 }

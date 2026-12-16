@@ -337,11 +337,33 @@ export default function CardsDesignerPage() {
                       className="btn btn-outline btn-sm"
                       onClick={() =>
                         downloadBlobWithAuth(`/documents/${issuedDoc._id}/png?side=back`, {
-                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-300DPI.png`,
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-HQ.png`,
                         })
                       }
                     >
-                      <Download size={14} /> Back PNG (300 DPI)
+                      <Download size={14} /> Back PNG (HQ)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/jpg?side=front`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-FRONT-HQ.jpg`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Front JPG (HQ)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() =>
+                        downloadBlobWithAuth(`/documents/${issuedDoc._id}/jpg?side=back`, {
+                          filename: `${issuedDoc.documentNumber.replace(/[/\\]/g, '_')}-BACK-HQ.jpg`,
+                        })
+                      }
+                    >
+                      <Download size={14} /> Back JPG (HQ)
                     </button>
                   </>
                 )}
