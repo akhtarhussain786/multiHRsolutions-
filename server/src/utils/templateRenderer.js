@@ -1588,6 +1588,22 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     color: #cbd5e1;
     letter-spacing: 0.25px;
   }
+  .v-front-phone {
+    margin-top: 1.6mm;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.3mm;
+    font-size: 6.4pt;
+    font-weight: 700;
+    color: #f3d15b;
+    letter-spacing: 0.3px;
+  }
+  .v-front-phone svg {
+    width: 2.8mm;
+    height: 2.8mm;
+    color: ${gold};
+    flex-shrink: 0;
+  }
   .v-front-bar {
     height: 0.8mm;
     width: 100%;
@@ -1718,8 +1734,9 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
   const photoSrc = resolveAssetToDataUri(employee.photoUrl);
   const brandShort = (company.name || company.legalName || 'YATHARTH').trim();
   const fullCompany = (company.legalName || company.name || 'YATHARTH GROUP OF INSTITUTION').trim();
-  const phoneVal = (overrides.mobile || employee.mobile || company.phone || '').trim();
-  const emailVal = (overrides.email || employee.email || company.email || '').trim();
+  const empPhone = (overrides.mobile || employee.mobile || '').trim();
+  const companyPhone = (company.phone || '').trim();
+  const companyEmail = (company.email || '').trim();
 
   const frontHtml = `
   <div class="vcard">
@@ -1761,6 +1778,14 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
             <h2 class="v-name">${escapeHtml(overrides.fullName || employee.fullName)}</h2>
             <div class="v-ribbon">${escapeHtml(overrides.designation || employee.designation)}</div>
             <div class="v-dept">${escapeHtml(overrides.department || employee.department)}</div>
+            ${
+              empPhone
+                ? `<div class="v-front-phone">
+                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
+                     <span>${escapeHtml(empPhone)}</span>
+                   </div>`
+                : ''
+            }
           </div>
         </div>
 
@@ -1788,11 +1813,11 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
           <div class="v-contact-grid">
             <div class="v-contact-row">
               <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg></span>
-              <span>${escapeHtml(phoneVal || '—')}</span>
+              <span>${escapeHtml(companyPhone || '—')}</span>
             </div>
             <div class="v-contact-row">
               <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
-              <span>${escapeHtml(emailVal || '—')}</span>
+              <span>${escapeHtml(companyEmail || '—')}</span>
             </div>
             ${
               company.website
