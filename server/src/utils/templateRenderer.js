@@ -1420,7 +1420,7 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     padding: 3mm;
     position: relative;
     overflow: hidden;
-    background: ${navy};
+    background: #ffffff;
     font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif;
   }
   .vcard-back-wrap {
@@ -1433,27 +1433,27 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    border: 0.25mm solid #e2e8f0;
+    border-radius: 1.5mm;
+    background: #ffffff;
   }
   .v-bleed-guide {
     position: absolute;
     inset: 3mm;
-    border: 0.15mm dashed rgba(255, 255, 255, 0.18);
+    border: 0.15mm dashed rgba(7, 29, 58, 0.14);
     pointer-events: none;
     z-index: 6;
   }
-  .vcard-back-wrap .v-bleed-guide {
-    border-color: rgba(7, 29, 58, 0.14);
-  }
   @media print {
     .v-bleed-guide { display: none; }
+    .vcard-safe { border: none; }
   }
 
   /* Front Side */
   .v-front-bg {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 85% 18%, rgba(230, 179, 35, 0.14) 0%, transparent 48%),
-                linear-gradient(135deg, #041226 0%, ${navy} 55%, #0c2b54 100%);
+    background: #ffffff;
     z-index: 0;
   }
   .v-geo-svg {
@@ -1468,7 +1468,6 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     height: 100%;
-    padding: 3.4mm 4.2mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1477,18 +1476,21 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     display: flex;
     align-items: center;
     gap: 2.2mm;
+    background: #eff6ff;
+    border-bottom: 0.45mm solid #93c5fd;
+    padding: 2.4mm 3.8mm 2mm;
   }
   .v-logo-box {
-    width: 8.6mm;
-    height: 8.6mm;
+    width: 8.2mm;
+    height: 8.2mm;
     border-radius: 1.6mm;
     background: #ffffff;
-    padding: 0.7mm;
+    padding: 0.6mm;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 0.35mm solid ${gold};
+    border: 0.35mm solid #93c5fd;
   }
   .v-logo-box img {
     width: 100%;
@@ -1506,38 +1508,39 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     flex: 1;
   }
   .v-brand-title {
-    font-size: 8.5pt;
+    font-size: 8.2pt;
     font-weight: 800;
-    letter-spacing: 1px;
-    color: #ffffff;
+    letter-spacing: 0.7px;
+    color: #071D3A;
     text-transform: uppercase;
     line-height: 1.1;
   }
   .v-brand-sub {
-    font-size: 4.5pt;
-    color: #f3d15b;
-    letter-spacing: 0.4px;
-    margin-top: 0.4mm;
-    text-transform: uppercase;
+    font-size: 4.4pt;
+    font-style: italic;
+    color: #475569;
+    letter-spacing: 0.25px;
+    margin-top: 0.35mm;
   }
   .v-front-main {
     display: flex;
     align-items: center;
     gap: 4mm;
     margin: auto 0;
+    padding: 0 3.8mm;
   }
   .v-photo-outer {
-    padding: 0.55mm;
-    border-radius: 2.6mm;
-    border: 0.4mm solid ${gold};
-    background: rgba(230, 179, 35, 0.14);
+    padding: 0.5mm;
+    border-radius: 2.4mm;
+    border: 0.35mm solid #93c5fd;
+    background: #eff6ff;
     flex-shrink: 0;
   }
   .v-photo-inner {
-    width: 20.5mm;
-    height: 23.5mm;
-    border-radius: 2mm;
-    border: 0.45mm solid #f3d15b;
+    width: 19.5mm;
+    height: 22mm;
+    border-radius: 1.9mm;
+    border: 0.45mm solid #d49b1a;
     overflow: hidden;
     background: #ffffff;
     display: flex;
@@ -1560,55 +1563,55 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     flex: 1;
   }
   .v-name {
-    font-size: 11.5pt;
+    font-size: 11pt;
     font-weight: 800;
-    color: #ffffff;
+    color: #071D3A;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.35px;
     line-height: 1.12;
     margin: 0;
   }
   .v-ribbon {
     display: inline-block;
-    margin-top: 1.6mm;
-    padding: 0.9mm 3.4mm;
-    border-radius: 1mm;
-    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
-    color: ${navy};
-    font-size: 6.4pt;
+    margin-top: 1.4mm;
+    padding: 0.75mm 3.2mm;
+    border-radius: 999px;
+    background: #fef9e7;
+    border: 0.35mm solid #d49b1a;
+    color: #071D3A;
+    font-size: 6pt;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.35px;
     line-height: 1.15;
   }
   .v-dept {
-    margin-top: 1.5mm;
-    font-size: 6.2pt;
+    margin-top: 1.3mm;
+    font-size: 6pt;
     font-weight: 600;
-    color: #cbd5e1;
-    letter-spacing: 0.25px;
+    color: #475569;
+    letter-spacing: 0.2px;
   }
   .v-front-phone {
-    margin-top: 1.6mm;
+    margin-top: 1.4mm;
     display: inline-flex;
     align-items: center;
     gap: 1.3mm;
     font-size: 6.4pt;
     font-weight: 700;
-    color: #f3d15b;
-    letter-spacing: 0.3px;
+    color: #071D3A;
+    letter-spacing: 0.25px;
   }
   .v-front-phone svg {
     width: 2.8mm;
     height: 2.8mm;
-    color: ${gold};
+    color: #071D3A;
     flex-shrink: 0;
   }
   .v-front-bar {
-    height: 0.8mm;
+    height: 0.45mm;
     width: 100%;
-    background: linear-gradient(90deg, ${gold} 0%, #f3d15b 55%, transparent 100%);
-    border-radius: 999px;
+    background: #93c5fd;
   }
 
   /* Back Side */
@@ -1627,27 +1630,28 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     justify-content: space-between;
   }
   .v-back-head {
-    background: ${navy};
-    color: #ffffff;
-    padding: 2.6mm 4mm 2.2mm;
-    border-bottom: 0.9mm solid ${gold};
+    background: #eff6ff;
+    color: #071D3A;
+    padding: 2.4mm 3.8mm 2mm;
+    border-bottom: 0.45mm solid #93c5fd;
   }
   .v-back-company {
-    font-size: 8.2pt;
+    font-size: 8pt;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
+    color: #071D3A;
     line-height: 1.15;
   }
   .v-back-tagline {
-    font-size: 5pt;
+    font-size: 4.8pt;
     font-style: italic;
-    color: #f3d15b;
-    margin-top: 0.45mm;
+    color: #475569;
+    margin-top: 0.4mm;
   }
   .v-back-body {
     flex: 1;
-    padding: 2.4mm 4mm 1.8mm;
+    padding: 2.2mm 3.8mm 1.6mm;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -1657,32 +1661,32 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     flex: 1;
     min-width: 0;
     display: grid;
-    gap: 1.35mm;
+    gap: 1.25mm;
   }
   .v-contact-row {
     display: flex;
     align-items: flex-start;
     gap: 1.5mm;
-    font-size: 5.5pt;
-    line-height: 1.25;
+    font-size: 5.4pt;
+    line-height: 1.24;
     color: #0f172a;
   }
   .v-ico-gold {
-    width: 3.4mm;
-    height: 3.4mm;
+    width: 3.3mm;
+    height: 3.3mm;
     border-radius: 50%;
-    background: ${navy};
-    color: ${gold};
+    background: #eff6ff;
+    color: #071D3A;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     margin-top: 0.1mm;
-    border: 0.25mm solid ${gold};
+    border: 0.28mm solid #93c5fd;
   }
   .v-ico-gold svg {
-    width: 1.9mm;
-    height: 1.9mm;
+    width: 1.85mm;
+    height: 1.85mm;
   }
   .v-contact-row span {
     min-width: 0;
@@ -1699,7 +1703,7 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     width: 14.5mm;
     height: 14.5mm;
     padding: 0.55mm;
-    border: 0.55mm solid ${gold};
+    border: 0.45mm solid #93c5fd;
     border-radius: 1.4mm;
     background: #ffffff;
   }
@@ -1712,19 +1716,20 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
   .v-qr-lbl {
     font-size: 4pt;
     font-weight: 700;
-    color: ${navy};
+    color: #071D3A;
     margin-top: 0.45mm;
     text-transform: uppercase;
     letter-spacing: 0.25px;
   }
   .v-back-footer {
-    background: linear-gradient(90deg, #d49b1a 0%, #f3d15b 50%, ${gold} 100%);
-    color: ${navy};
+    background: #ffffff;
+    border-top: 0.45mm solid #93c5fd;
+    color: #334155;
     text-align: center;
-    font-size: 5pt;
+    font-size: 4.8pt;
     font-weight: 800;
-    letter-spacing: 0.8px;
-    padding: 1.15mm 2mm;
+    letter-spacing: 0.75px;
+    padding: 1.2mm 2mm;
   }`;
 }
 
@@ -1743,10 +1748,8 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
     <div class="v-bleed-guide" aria-hidden="true"></div>
     <div class="v-front-bg"></div>
     <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points="245,0 360,0 360,215 185,215" fill="rgba(255,255,255,0.03)" />
-      <line x1="230" y1="0" x2="170" y2="215" stroke="${gold}" stroke-width="1.4" stroke-opacity="0.45" />
-      <line x1="238" y1="0" x2="178" y2="215" stroke="${gold}" stroke-width="0.6" stroke-opacity="0.3" />
-      <circle cx="322" cy="42" r="38" fill="none" stroke="${gold}" stroke-width="0.6" stroke-opacity="0.22" />
+      <polygon points="245,0 360,0 360,215 185,215" fill="rgba(147,197,253,0.12)" />
+      <line x1="230" y1="0" x2="170" y2="215" stroke="#93c5fd" stroke-width="1.2" stroke-opacity="0.65" />
     </svg>
     <div class="vcard-safe">
       <div class="v-front-inner">
@@ -1799,8 +1802,8 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
     <div class="v-bleed-guide" aria-hidden="true"></div>
     <div class="v-back-bg"></div>
     <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points="270,38 360,38 360,215 225,215" fill="rgba(7,29,58,0.035)" />
-      <line x1="270" y1="38" x2="225" y2="215" stroke="${gold}" stroke-width="1" stroke-opacity="0.45" />
+      <polygon points="270,38 360,38 360,215 225,215" fill="rgba(147,197,253,0.12)" />
+      <line x1="270" y1="38" x2="225" y2="215" stroke="#93c5fd" stroke-width="1" stroke-opacity="0.65" />
     </svg>
     <div class="vcard-safe">
       <div class="v-back-inner">
