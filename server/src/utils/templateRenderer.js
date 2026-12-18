@@ -1411,8 +1411,9 @@ function buildIdCardHtml(params) {
 </html>`;
 }
 
-function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
-  const navy = primary || '#071D3A';
+function getVisitingCardCss({ primary, accent }) {
+  const navy = '#0B2240';
+  const teal = accent || '#159B91';
   return `
   .vcard {
     width: 94.9mm;
@@ -1420,7 +1421,7 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     padding: 3mm;
     position: relative;
     overflow: hidden;
-    background: #ffffff;
+    background: ${navy};
     font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif;
   }
   .vcard-back-wrap {
@@ -1433,27 +1434,39 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    border: 0.25mm solid #e2e8f0;
-    border-radius: 1.5mm;
+    background: ${navy};
+  }
+  .vcard-back-wrap .vcard-safe {
     background: #ffffff;
   }
   .v-bleed-guide {
     position: absolute;
     inset: 3mm;
-    border: 0.15mm dashed rgba(7, 29, 58, 0.14);
+    border: 0.15mm dashed rgba(255, 255, 255, 0.16);
     pointer-events: none;
     z-index: 6;
   }
+  .vcard-back-wrap .v-bleed-guide {
+    border-color: rgba(11, 34, 64, 0.14);
+  }
   @media print {
     .v-bleed-guide { display: none; }
-    .vcard-safe { border: none; }
+  }
+  .v-left-stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2mm;
+    background: ${teal};
+    z-index: 3;
   }
 
   /* Front Side */
   .v-front-bg {
     position: absolute;
     inset: 0;
-    background: #ffffff;
+    background: ${navy};
     z-index: 0;
   }
   .v-geo-svg {
@@ -1468,6 +1481,7 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     height: 100%;
+    padding: 3.4mm 4.5mm 3mm 5.4mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1475,22 +1489,21 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
   .v-front-top {
     display: flex;
     align-items: center;
-    gap: 2.2mm;
-    background: #eff6ff;
-    border-bottom: 0.45mm solid #93c5fd;
-    padding: 2.4mm 3.8mm 2mm;
+    gap: 2.6mm;
+    padding-bottom: 2.2mm;
+    border-bottom: 0.2mm solid rgba(255, 255, 255, 0.18);
   }
   .v-logo-box {
-    width: 8.2mm;
-    height: 8.2mm;
-    border-radius: 1.6mm;
+    width: 9mm;
+    height: 9mm;
+    border-radius: 50%;
     background: #ffffff;
-    padding: 0.6mm;
+    padding: 0.7mm;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 0.35mm solid #93c5fd;
+    overflow: hidden;
   }
   .v-logo-box img {
     width: 100%;
@@ -1508,110 +1521,66 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     flex: 1;
   }
   .v-brand-title {
-    font-size: 8.2pt;
+    font-size: 7.4pt;
     font-weight: 800;
-    letter-spacing: 0.7px;
-    color: #071D3A;
+    letter-spacing: 0.45px;
+    color: #ffffff;
     text-transform: uppercase;
-    line-height: 1.1;
+    line-height: 1.15;
   }
   .v-brand-sub {
-    font-size: 4.4pt;
-    font-style: italic;
-    color: #475569;
-    letter-spacing: 0.25px;
-    margin-top: 0.35mm;
+    font-size: 4.9pt;
+    color: #cbd5e1;
+    margin-top: 0.45mm;
+    line-height: 1.15;
   }
   .v-front-main {
-    display: flex;
-    align-items: center;
-    gap: 4mm;
     margin: auto 0;
-    padding: 0 3.8mm;
-  }
-  .v-photo-outer {
-    padding: 0.5mm;
-    border-radius: 2.4mm;
-    border: 0.35mm solid #93c5fd;
-    background: #eff6ff;
-    flex-shrink: 0;
-  }
-  .v-photo-inner {
-    width: 19.5mm;
-    height: 22mm;
-    border-radius: 1.9mm;
-    border: 0.45mm solid #d49b1a;
-    overflow: hidden;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .v-photo-inner img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .v-photo-empty {
-    font-size: 5.5pt;
-    font-weight: 700;
-    color: #64748b;
-  }
-  .v-person-col {
-    min-width: 0;
-    flex: 1;
+    padding: 1.5mm 0;
   }
   .v-name {
-    font-size: 11pt;
+    font-size: 13.5pt;
     font-weight: 800;
-    color: #071D3A;
+    color: #ffffff;
     text-transform: uppercase;
     letter-spacing: 0.35px;
     line-height: 1.12;
     margin: 0;
   }
-  .v-ribbon {
-    display: inline-block;
-    margin-top: 1.4mm;
-    padding: 0.75mm 3.2mm;
-    border-radius: 999px;
-    background: #fef9e7;
-    border: 0.35mm solid #d49b1a;
-    color: #071D3A;
-    font-size: 6pt;
+  .v-role {
+    margin-top: 1.3mm;
+    color: ${teal};
+    font-size: 6.8pt;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.35px;
+    letter-spacing: 0.65px;
     line-height: 1.15;
   }
   .v-dept {
-    margin-top: 1.3mm;
-    font-size: 6pt;
-    font-weight: 600;
-    color: #475569;
-    letter-spacing: 0.2px;
-  }
-  .v-front-phone {
-    margin-top: 1.4mm;
-    display: inline-flex;
-    align-items: center;
-    gap: 1.3mm;
+    margin-top: 0.9mm;
     font-size: 6.4pt;
+    font-weight: 500;
+    color: #e2e8f0;
+  }
+  .v-front-bottom {
+    padding-top: 2mm;
+    border-top: 0.2mm solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+  }
+  .v-mobile-lbl {
+    font-size: 5pt;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .v-mobile-val {
+    font-size: 8.2pt;
     font-weight: 700;
-    color: #071D3A;
-    letter-spacing: 0.25px;
-  }
-  .v-front-phone svg {
-    width: 2.8mm;
-    height: 2.8mm;
-    color: #071D3A;
-    flex-shrink: 0;
-  }
-  .v-front-bar {
-    height: 0.45mm;
-    width: 100%;
-    background: #93c5fd;
+    color: #ffffff;
+    letter-spacing: 0.35px;
   }
 
   /* Back Side */
@@ -1625,86 +1594,103 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     position: relative;
     z-index: 2;
     height: 100%;
+    padding-left: 2mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
   .v-back-head {
-    background: #eff6ff;
-    color: #071D3A;
-    padding: 2.4mm 3.8mm 2mm;
-    border-bottom: 0.45mm solid #93c5fd;
+    background: ${navy};
+    color: #ffffff;
+    padding: 2.6mm 4mm 2.4mm 3.8mm;
   }
   .v-back-company {
-    font-size: 8pt;
+    font-size: 7.4pt;
     font-weight: 800;
     letter-spacing: 0.45px;
     text-transform: uppercase;
-    color: #071D3A;
+    color: #ffffff;
     line-height: 1.15;
-  }
-  .v-back-tagline {
-    font-size: 4.8pt;
-    font-style: italic;
-    color: #475569;
-    margin-top: 0.4mm;
   }
   .v-back-body {
     flex: 1;
-    padding: 2.2mm 3.8mm 1.6mm;
+    padding: 2.4mm 3.8mm 2mm;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 2.5mm;
+    gap: 3mm;
   }
-  .v-contact-grid {
+  .v-contact-col {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .v-office-lbl {
+    font-size: 5pt;
+    font-weight: 800;
+    color: ${teal};
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 0.7mm;
+  }
+  .v-contact-grid {
     display: grid;
-    gap: 1.25mm;
+    gap: 0.85mm;
   }
   .v-contact-row {
     display: flex;
-    align-items: flex-start;
-    gap: 1.5mm;
-    font-size: 5.4pt;
-    line-height: 1.24;
-    color: #0f172a;
+    align-items: center;
+    gap: 1.4mm;
+    font-size: 5.5pt;
+    line-height: 1.25;
+    color: #1e293b;
   }
-  .v-ico-gold {
-    width: 3.3mm;
-    height: 3.3mm;
-    border-radius: 50%;
-    background: #eff6ff;
-    color: #071D3A;
+  .v-contact-row.is-phone {
+    font-size: 6.7pt;
+    font-weight: 800;
+    color: ${navy};
+  }
+  .v-ico-teal {
+    width: 2.8mm;
+    height: 2.8mm;
+    color: ${teal};
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 0.1mm;
-    border: 0.28mm solid #93c5fd;
   }
-  .v-ico-gold svg {
-    width: 1.85mm;
-    height: 1.85mm;
+  .v-ico-teal svg {
+    width: 2.5mm;
+    height: 2.5mm;
   }
   .v-contact-row span {
     min-width: 0;
     word-break: break-word;
     font-weight: 600;
   }
+  .v-addr-box {
+    margin-top: 1.4mm;
+    padding-top: 1.3mm;
+    border-top: 0.22mm solid #e2e8f0;
+    font-size: 5pt;
+    line-height: 1.3;
+    color: #475569;
+  }
   .v-qr-corner {
+    background: #f1f5f9;
+    border-radius: 2mm;
+    padding: 2mm 2.2mm 1.5mm;
     display: flex;
     flex-direction: column;
     align-items: center;
     flex-shrink: 0;
   }
   .v-qr-frame {
-    width: 14.5mm;
-    height: 14.5mm;
-    padding: 0.55mm;
-    border: 0.45mm solid #93c5fd;
-    border-radius: 1.4mm;
+    width: 15.5mm;
+    height: 15.5mm;
+    padding: 0.6mm;
+    border-radius: 1.2mm;
     background: #ffffff;
   }
   .v-qr-frame img {
@@ -1714,30 +1700,26 @@ function getVisitingCardCss({ primary, accent, gold = '#E6B323' }) {
     display: block;
   }
   .v-qr-lbl {
-    font-size: 4pt;
-    font-weight: 700;
-    color: #071D3A;
-    margin-top: 0.45mm;
+    font-size: 4.3pt;
+    font-weight: 800;
+    color: ${teal};
+    margin-top: 0.9mm;
     text-transform: uppercase;
-    letter-spacing: 0.25px;
+    letter-spacing: 0.3px;
   }
   .v-back-footer {
-    background: #ffffff;
-    border-top: 0.45mm solid #93c5fd;
-    color: #334155;
+    background: ${navy};
+    color: #ffffff;
     text-align: center;
     font-size: 4.8pt;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.75px;
-    padding: 1.2mm 2mm;
+    padding: 1.35mm 2mm;
   }`;
 }
 
 function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl = '' }) {
-  const gold = '#E6B323';
   const logoSrc = resolveAssetToDataUri(company.assets?.logoUrl);
-  const photoSrc = resolveAssetToDataUri(employee.photoUrl);
-  const brandShort = (company.name || company.legalName || 'YATHARTH').trim();
   const fullCompany = (company.legalName || company.name || 'YATHARTH GROUP OF INSTITUTION').trim();
   const empPhone = (overrides.mobile || employee.mobile || '').trim();
   const companyPhone = (company.phone || '').trim();
@@ -1747,9 +1729,10 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
   <div class="vcard">
     <div class="v-bleed-guide" aria-hidden="true"></div>
     <div class="v-front-bg"></div>
+    <div class="v-left-stripe" aria-hidden="true"></div>
     <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points="245,0 360,0 360,215 185,215" fill="rgba(147,197,253,0.12)" />
-      <line x1="230" y1="0" x2="170" y2="215" stroke="#93c5fd" stroke-width="1.2" stroke-opacity="0.65" />
+      <polygon points="285,0 360,0 360,215 225,215" fill="rgba(21,155,145,0.12)" />
+      <polygon points="325,110 360,40 360,215 280,215" fill="rgba(21,155,145,0.28)" />
     </svg>
     <div class="vcard-safe">
       <div class="v-front-inner">
@@ -1762,37 +1745,21 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
             }
           </div>
           <div class="v-brand-text">
-            <div class="v-brand-title">${escapeHtml(brandShort)}</div>
+            <div class="v-brand-title">${escapeHtml(fullCompany)}</div>
             ${company.tagline ? `<div class="v-brand-sub">${escapeHtml(company.tagline)}</div>` : ''}
           </div>
         </div>
 
         <div class="v-front-main">
-          <div class="v-photo-outer">
-            <div class="v-photo-inner">
-              ${
-                photoSrc
-                  ? `<img src="${photoSrc}" alt="Employee Photo" />`
-                  : `<span class="v-photo-empty">NO PHOTO</span>`
-              }
-            </div>
-          </div>
-          <div class="v-person-col">
-            <h2 class="v-name">${escapeHtml(overrides.fullName || employee.fullName)}</h2>
-            <div class="v-ribbon">${escapeHtml(overrides.designation || employee.designation)}</div>
-            <div class="v-dept">${escapeHtml(overrides.department || employee.department)}</div>
-            ${
-              empPhone
-                ? `<div class="v-front-phone">
-                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg>
-                     <span>${escapeHtml(empPhone)}</span>
-                   </div>`
-                : ''
-            }
-          </div>
+          <h2 class="v-name">${escapeHtml(overrides.fullName || employee.fullName)}</h2>
+          <div class="v-role">${escapeHtml(overrides.designation || employee.designation)}</div>
+          <div class="v-dept">${escapeHtml(overrides.department || employee.department)}</div>
         </div>
 
-        <div class="v-front-bar"></div>
+        <div class="v-front-bottom">
+          <span class="v-mobile-lbl">MOBILE</span>
+          <span class="v-mobile-val">${escapeHtml(empPhone || companyPhone || '—')}</span>
+        </div>
       </div>
     </div>
   </div>`;
@@ -1801,52 +1768,48 @@ function renderVisitingCardSides({ company, employee, overrides = {}, qrDataUrl 
   <div class="vcard vcard-back-wrap">
     <div class="v-bleed-guide" aria-hidden="true"></div>
     <div class="v-back-bg"></div>
-    <svg class="v-geo-svg" viewBox="0 0 360 215" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points="270,38 360,38 360,215 225,215" fill="rgba(147,197,253,0.12)" />
-      <line x1="270" y1="38" x2="225" y2="215" stroke="#93c5fd" stroke-width="1" stroke-opacity="0.65" />
-    </svg>
+    <div class="v-left-stripe" aria-hidden="true"></div>
     <div class="vcard-safe">
       <div class="v-back-inner">
         <div class="v-back-head">
           <div class="v-back-company">${escapeHtml(fullCompany)}</div>
-          ${company.tagline ? `<div class="v-back-tagline">${escapeHtml(company.tagline)}</div>` : ''}
         </div>
 
         <div class="v-back-body">
-          <div class="v-contact-grid">
-            <div class="v-contact-row">
-              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg></span>
-              <span>${escapeHtml(companyPhone || '—')}</span>
+          <div class="v-contact-col">
+            <div class="v-office-lbl">OFFICE</div>
+            <div class="v-contact-grid">
+              <div class="v-contact-row is-phone">
+                <span class="v-ico-teal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.21 2.2z"/></svg></span>
+                <span>${escapeHtml(companyPhone || '—')}</span>
+              </div>
+              <div class="v-contact-row">
+                <span class="v-ico-teal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+                <span>${escapeHtml(companyEmail || '—')}</span>
+              </div>
+              ${
+                company.website
+                  ? `<div class="v-contact-row">
+                       <span class="v-ico-teal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2zm.04 5.56c.6-1.11 1.06-2.31 1.38-3.56h3.17a8.03 8.03 0 0 1-4.55 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></span>
+                       <span>${escapeHtml(company.website)}</span>
+                     </div>`
+                  : ''
+              }
             </div>
-            <div class="v-contact-row">
-              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
-              <span>${escapeHtml(companyEmail || '—')}</span>
-            </div>
-            ${
-              company.website
-                ? `<div class="v-contact-row">
-                     <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a15.3 15.3 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A15.3 15.3 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96z"/></svg></span>
-                     <span>${escapeHtml(company.website)}</span>
-                   </div>`
-                : ''
-            }
-            <div class="v-contact-row">
-              <span class="v-ico-gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
-              <span>${escapeHtml(company.address || '—')}</span>
-            </div>
+            <div class="v-addr-box">${escapeHtml(company.address || '—')}</div>
           </div>
 
           ${
             qrDataUrl
               ? `<div class="v-qr-corner">
                    <div class="v-qr-frame"><img src="${qrDataUrl}" alt="Verification QR" /></div>
-                   <div class="v-qr-lbl">Verify Status</div>
+                   <div class="v-qr-lbl">SCAN TO VERIFY</div>
                  </div>`
               : ''
           }
         </div>
 
-        <div class="v-back-footer">INTEGRITY &nbsp;•&nbsp; EXCELLENCE &nbsp;•&nbsp; GROWTH</div>
+        <div class="v-back-footer">INTEGRITY &nbsp;/&nbsp; EXCELLENCE &nbsp;/&nbsp; GROWTH</div>
       </div>
     </div>
   </div>`;
