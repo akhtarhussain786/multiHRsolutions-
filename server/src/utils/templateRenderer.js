@@ -1411,9 +1411,9 @@ function buildIdCardHtml(params) {
 </html>`;
 }
 
-function getVisitingCardCss({ primary, accent }) {
+function getVisitingCardCss() {
   const navy = '#0B2240';
-  const teal = accent || '#159B91';
+  const teal = '#159B91';
   return `
   .vcard {
     width: 94.9mm;
@@ -1422,10 +1422,11 @@ function getVisitingCardCss({ primary, accent }) {
     position: relative;
     overflow: hidden;
     background: ${navy};
-    font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
   }
   .vcard-back-wrap {
     background: #ffffff;
+    padding: 0;
   }
   .vcard-safe {
     width: 88.9mm;
@@ -1437,17 +1438,19 @@ function getVisitingCardCss({ primary, accent }) {
     background: ${navy};
   }
   .vcard-back-wrap .vcard-safe {
+    width: 100%;
+    height: 100%;
     background: #ffffff;
   }
   .v-bleed-guide {
     position: absolute;
     inset: 3mm;
-    border: 0.15mm dashed rgba(255, 255, 255, 0.16);
+    border: 0.15mm dashed rgba(255, 255, 255, 0.14);
     pointer-events: none;
     z-index: 6;
   }
   .vcard-back-wrap .v-bleed-guide {
-    border-color: rgba(11, 34, 64, 0.14);
+    border-color: rgba(11, 34, 64, 0.12);
   }
   @media print {
     .v-bleed-guide { display: none; }
@@ -1457,7 +1460,7 @@ function getVisitingCardCss({ primary, accent }) {
     left: 0;
     top: 0;
     bottom: 0;
-    width: 2mm;
+    width: 2.4mm;
     background: ${teal};
     z-index: 3;
   }
@@ -1522,7 +1525,7 @@ function getVisitingCardCss({ primary, accent }) {
   }
   .v-brand-title {
     font-size: 7.4pt;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.45px;
     color: #ffffff;
     text-transform: uppercase;
@@ -1530,6 +1533,7 @@ function getVisitingCardCss({ primary, accent }) {
   }
   .v-brand-sub {
     font-size: 4.9pt;
+    font-weight: 400;
     color: #cbd5e1;
     margin-top: 0.45mm;
     line-height: 1.15;
@@ -1539,8 +1543,8 @@ function getVisitingCardCss({ primary, accent }) {
     padding: 1.5mm 0;
   }
   .v-name {
-    font-size: 13.5pt;
-    font-weight: 800;
+    font-size: 13.8pt;
+    font-weight: 700;
     color: #ffffff;
     text-transform: uppercase;
     letter-spacing: 0.35px;
@@ -1548,10 +1552,10 @@ function getVisitingCardCss({ primary, accent }) {
     margin: 0;
   }
   .v-role {
-    margin-top: 1.3mm;
+    margin-top: 1.2mm;
     color: ${teal};
-    font-size: 6.8pt;
-    font-weight: 800;
+    font-size: 7pt;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.65px;
     line-height: 1.15;
@@ -1559,8 +1563,8 @@ function getVisitingCardCss({ primary, accent }) {
   .v-dept {
     margin-top: 0.9mm;
     font-size: 6.4pt;
-    font-weight: 500;
-    color: #e2e8f0;
+    font-weight: 400;
+    color: #cbd5e1;
   }
   .v-front-bottom {
     padding-top: 2mm;
@@ -1594,7 +1598,7 @@ function getVisitingCardCss({ primary, accent }) {
     position: relative;
     z-index: 2;
     height: 100%;
-    padding-left: 2mm;
+    padding-left: 2.4mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1602,11 +1606,11 @@ function getVisitingCardCss({ primary, accent }) {
   .v-back-head {
     background: ${navy};
     color: #ffffff;
-    padding: 2.6mm 4mm 2.4mm 3.8mm;
+    padding: 3.4mm 4.8mm 2.8mm 4.4mm;
   }
   .v-back-company {
     font-size: 7.4pt;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.45px;
     text-transform: uppercase;
     color: #ffffff;
@@ -1614,7 +1618,7 @@ function getVisitingCardCss({ primary, accent }) {
   }
   .v-back-body {
     flex: 1;
-    padding: 2.4mm 3.8mm 2mm;
+    padding: 2.8mm 4.8mm 2.4mm 4.4mm;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1712,9 +1716,9 @@ function getVisitingCardCss({ primary, accent }) {
     color: #ffffff;
     text-align: center;
     font-size: 4.8pt;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.75px;
-    padding: 1.35mm 2mm;
+    padding: 1.6mm 2mm 2.2mm;
   }`;
 }
 
@@ -1829,6 +1833,9 @@ function buildVisitingCardHtml(params) {
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   @page { size: 94.9mm 56.8mm; margin: 0; }
   * {
@@ -1837,7 +1844,7 @@ function buildVisitingCardHtml(params) {
     print-color-adjust: exact !important;
     color-adjust: exact !important;
   }
-  body { margin: 0; font-family: 'Poppins', 'Montserrat', 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
+  body { margin: 0; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; background: #fff; color: #0f172a; }
   @media screen {
     body {
       padding: 18px;
